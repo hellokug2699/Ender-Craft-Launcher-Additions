@@ -3,18 +3,18 @@ name: Publish Official Additions
 on:
   workflow_dispatch:
     inputs:
-      source_ref:
-        description: "Branch or tag of hellokug2699/Ender-Craft-Launcher to build additions from"
+      ecl_ref:
+        description: "Branch or tag of hellokug2699/Ender-Craft-Launcher providing ECL.Additions.Contracts"
         type: string
         required: false
-        default: "main"
+        default: "nightly"
       only:
         description: "Optional comma-separated addition IDs to publish (leave empty for all)"
         type: string
         required: false
         default: ""
       dry_run:
-        description: "Build packages without uploading releases or pushing catalog updates"
+        description: "Build and pack without uploading releases or updating catalog.json"
         type: boolean
         required: false
         default: false
@@ -36,14 +36,14 @@ jobs:
       - name: Checkout Additions repository
         uses: actions/checkout@v4
         with:
-          path: additions-repo
+          path: Ender-Craft-Launcher-Additions
 
-      - name: Checkout ECL source repository
+      - name: Checkout ECL contracts repository
         uses: actions/checkout@v4
         with:
           repository: hellokug2699/Ender-Craft-Launcher
-          ref: ${{ inputs.source_ref }}
-          path: ecl-source
+          ref: ${{ inputs.ecl_ref }}
+          path: Ender-Craft-Launcher
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -51,6 +51,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build and pack Additions
+        working-directory: Ender-Craft-Launcher-Additions
         shell: pwsh
         run: |
           $onlyArgs = @()
@@ -58,11 +59,12 @@ jobs:
             $ids = "${{ inputs.only }}".Split(',', [StringSplitOptions]::RemoveEmptyEntries) | ForEach-Object { $_.Trim() }
             $onlyArgs = @("-Only", $ids)
           }
-          pwsh -NoProfile -File ecl-source/scripts/pack-additions.ps1 -RepositoryRoot ecl-source -OutputDirectory "$env:RUNNER_TEMP/addition-packages" @onlyArgs
+          pwsh -NoProfile -File scripts/pack-additions.ps1 -RepositoryRoot . -EclRepoRoot "${{ github.workspace }}/Ender-Craft-Launcher" -OutputDirectory "$env:RUNNER_TEMP/addition-packages" @onlyArgs
           if ($LASTEXITCODE -ne 0) { throw "pack-additions.ps1 failed." }
 
       - name: Materialize Additions signing key and publish
         if: inputs.dry_run != true
+        working-directory: Ender-Craft-Launcher-Additions
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,7 +76,6 @@ jobs:
           $keyPath = Join-Path $env:RUNNER_TEMP "additions-signing.key"
           [System.IO.File]::WriteAllText($keyPath, $env:ECL_ADDITIONS_SIGNING_KEY, [System.Text.UTF8Encoding]::new($false))
           try {
-            Push-Location additions-repo
             pwsh -NoProfile -File scripts/publish-addition.ps1 -PackageDirectory "$env:RUNNER_TEMP/addition-packages" -SigningKeyPath $keyPath
             if ($LASTEXITCODE -ne 0) { throw "publish-addition.ps1 failed." }
             git config user.name "github-actions[bot]"
@@ -85,7 +86,6 @@ jobs:
               git commit -m "chore(catalog): publish updated signed additions catalog"
               git push origin HEAD:main
             }
-            Pop-Location
           }
           finally {
             if (Test-Path $keyPath) { Remove-Item $keyPath -Force }

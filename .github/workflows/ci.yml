@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: additions-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build-and-validate:
+    name: Build all Additions & verify catalog signature
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Additions repository
+        uses: actions/checkout@v4
+        with:
+          path: Ender-Craft-Launcher-Additions
+
+      - name: Checkout ECL contracts repository
+        uses: actions/checkout@v4
+        with:
+          repository: hellokug2699/Ender-Craft-Launcher
+          ref: nightly
+          path: Ender-Craft-Launcher
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build ECL.Additions.sln
+        working-directory: Ender-Craft-Launcher-Additions
+        run: dotnet build ECL.Additions.sln -c Release -p:EclRepoRoot="${{ github.workspace }}/Ender-Craft-Launcher"
+
+      - name: Verify catalog JSON and RSA-PSS signature
+        working-directory: Ender-Craft-Launcher-Additions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $catalog = Get-Content "catalog.json" -Raw | ConvertFrom-Json
+          if ($catalog.schemaVersion -ne 1 -or $catalog.additions.Count -eq 0) { throw "Invalid catalog.json" }
+          $envelope = Get-Content "catalog.json.sig" -Raw | ConvertFrom-Json
+          $trust = Get-Content "trust/additions-trust.json" -Raw | ConvertFrom-Json
+          $key = @($trust.keys | Where-Object { $_.keyId -ceq $envelope.keyId } | Select-Object -First 1)
+          if ($key.Count -ne 1) { throw "Unknown keyId: $($envelope.keyId)" }
+          $rsa = [System.Security.Cryptography.RSA]::Create()
+          try {
+            $rsa.ImportFromPem([string]$key[0].publicKey)
+            $ok = $rsa.VerifyData(
+              [System.IO.File]::ReadAllBytes("catalog.json"),
+              [Convert]::FromBase64String([string]$envelope.signature),
+              [System.Security.Cryptography.HashAlgorithmName]::SHA256,
+              [System.Security.Cryptography.RSASignaturePadding]::Pss)
+          } finally { $rsa.Dispose() }
+          if (-not $ok) { throw "catalog.json.sig verification failed." }
+          Write-Host "Built all Additions and verified $($catalog.additions.Count) signed catalog entries."
