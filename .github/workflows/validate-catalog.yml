@@ -1,0 +1,68 @@
+name: Validate Additions Catalog
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: additions-validate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Verify catalog JSON and RSA-PSS signature
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify catalog schema and signature
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $catalogPath = "catalog.json"
+          $sigPath = "catalog.json.sig"
+          $trustPath = "trust/additions-trust.json"
+
+          foreach ($path in @($catalogPath, $sigPath, $trustPath)) {
+            if (-not (Test-Path $path)) { throw "Missing required file: $path" }
+          }
+
+          $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
+          if ($catalog.schemaVersion -ne 1) { throw "Unsupported catalog schemaVersion: $($catalog.schemaVersion)" }
+          if (-not $catalog.additions -or $catalog.additions.Count -eq 0) { throw "Catalog has no additions." }
+
+          foreach ($entry in $catalog.additions) {
+            if ([string]::IsNullOrWhiteSpace($entry.id)) { throw "Entry missing id." }
+            if ([string]::IsNullOrWhiteSpace($entry.package.url) -or -not $entry.package.url.StartsWith("https://")) {
+              throw "Entry $($entry.id) package URL must be HTTPS."
+            }
+            if ($entry.package.sha256 -notmatch '^[0-9a-fA-F]{64}$') {
+              throw "Entry $($entry.id) has invalid SHA-256."
+            }
+          }
+
+          $envelope = Get-Content $sigPath -Raw | ConvertFrom-Json
+          if ($envelope.schemaVersion -ne 1 -or $envelope.algorithm -ne "RSA-PSS-SHA256") {
+            throw "Unsupported signature envelope."
+          }
+
+          $trust = Get-Content $trustPath -Raw | ConvertFrom-Json
+          $key = @($trust.keys | Where-Object { $_.keyId -ceq $envelope.keyId } | Select-Object -First 1)
+          if ($key.Count -ne 1) { throw "Unknown signing keyId: $($envelope.keyId)" }
+
+          $rsa = [System.Security.Cryptography.RSA]::Create()
+          try {
+            $rsa.ImportFromPem([string]$key[0].publicKey)
+            $valid = $rsa.VerifyData(
+              [System.IO.File]::ReadAllBytes($catalogPath),
+              [Convert]::FromBase64String([string]$envelope.signature),
+              [System.Security.Cryptography.HashAlgorithmName]::SHA256,
+              [System.Security.Cryptography.RSASignaturePadding]::Pss)
+          }
+          finally { $rsa.Dispose() }
+
+          if (-not $valid) { throw "catalog.json.sig verification failed against trust/additions-trust.json." }
+          Write-Host "Verified $($catalog.additions.Count) catalog entries and RSA-PSS-SHA256 signature."

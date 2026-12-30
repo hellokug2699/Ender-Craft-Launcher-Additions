@@ -1,0 +1,92 @@
+name: Publish Official Additions
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Branch or tag of hellokug2699/Ender-Craft-Launcher to build additions from"
+        type: string
+        required: false
+        default: "main"
+      only:
+        description: "Optional comma-separated addition IDs to publish (leave empty for all)"
+        type: string
+        required: false
+        default: ""
+      dry_run:
+        description: "Build packages without uploading releases or pushing catalog updates"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-additions
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, sign and publish Additions
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    environment: release
+    steps:
+      - name: Checkout Additions repository
+        uses: actions/checkout@v4
+        with:
+          path: additions-repo
+
+      - name: Checkout ECL source repository
+        uses: actions/checkout@v4
+        with:
+          repository: hellokug2699/Ender-Craft-Launcher
+          ref: ${{ inputs.source_ref }}
+          path: ecl-source
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and pack Additions
+        shell: pwsh
+        run: |
+          $onlyArgs = @()
+          if (-not [string]::IsNullOrWhiteSpace("${{ inputs.only }}")) {
+            $ids = "${{ inputs.only }}".Split(',', [StringSplitOptions]::RemoveEmptyEntries) | ForEach-Object { $_.Trim() }
+            $onlyArgs = @("-Only", $ids)
+          }
+          pwsh -NoProfile -File ecl-source/scripts/pack-additions.ps1 -RepositoryRoot ecl-source -OutputDirectory "$env:RUNNER_TEMP/addition-packages" @onlyArgs
+          if ($LASTEXITCODE -ne 0) { throw "pack-additions.ps1 failed." }
+
+      - name: Materialize Additions signing key and publish
+        if: inputs.dry_run != true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ECL_ADDITIONS_SIGNING_KEY: ${{ secrets.ECL_ADDITIONS_SIGNING_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:ECL_ADDITIONS_SIGNING_KEY)) {
+            throw "ECL_ADDITIONS_SIGNING_KEY secret is required to publish signed Additions."
+          }
+          $keyPath = Join-Path $env:RUNNER_TEMP "additions-signing.key"
+          [System.IO.File]::WriteAllText($keyPath, $env:ECL_ADDITIONS_SIGNING_KEY, [System.Text.UTF8Encoding]::new($false))
+          try {
+            Push-Location additions-repo
+            pwsh -NoProfile -File scripts/publish-addition.ps1 -PackageDirectory "$env:RUNNER_TEMP/addition-packages" -SigningKeyPath $keyPath
+            if ($LASTEXITCODE -ne 0) { throw "publish-addition.ps1 failed." }
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add catalog.json catalog.json.sig
+            git diff --cached --quiet
+            if ($LASTEXITCODE -ne 0) {
+              git commit -m "chore(catalog): publish updated signed additions catalog"
+              git push origin HEAD:main
+            }
+            Pop-Location
+          }
+          finally {
+            if (Test-Path $keyPath) { Remove-Item $keyPath -Force }
+          }
