@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Ecl.Tests.Additions</RootNamespace>
+    <AssemblyName>ECL.Additions.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Core\ECL.Core.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Deployment\ECL.Deployment.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Download\ECL.Download.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Configuration\ECL.Configuration.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Auth\ECL.Auth.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Java\ECL.Java.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Minecraft\ECL.Minecraft.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Sessions\ECL.Sessions.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.World\ECL.World.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Additions\ECL.Additions.csproj" />
+    <ProjectReference Include="$(EclRepoRoot)\src\ECL.Diagnostics\ECL.Diagnostics.csproj" />
+
+    <ProjectReference Include="..\..\additions\vanilla-toolkit\src\ECL.VanillaToolkit\ECL.VanillaToolkit.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\diagnostic-engine\src\ECL.DiagnosticEngine\ECL.DiagnosticEngine.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\performance-monitor\src\ECL.PerformanceMonitor\ECL.PerformanceMonitor.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\performance-profiler\src\ECL.PerformanceProfiler\ECL.PerformanceProfiler.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\network-diagnostics\src\ECL.NetworkDiagnostics\ECL.NetworkDiagnostics.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\nbt-explorer\src\ECL.NbtExplorer\ECL.NbtExplorer.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\github-project-center\src\ECL.GitHubProjectCenter\ECL.GitHubProjectCenter.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\world-region-selector\src\ECL.WorldRegionSelector\ECL.WorldRegionSelector.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\schematic-preview\src\ECL.SchematicPreview\ECL.SchematicPreview.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\resource-pack-studio\src\ECL.ResourcePackStudio\ECL.ResourcePackStudio.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\appearance-enhance\src\ECL.AppearanceEnhance\ECL.AppearanceEnhance.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\map-art-studio\src\ECL.MapArtStudio\ECL.MapArtStudio.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\music-player\src\ECL.MusicPlayer\ECL.MusicPlayer.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\media-engine\src\ECL.MediaEngine\ECL.MediaEngine.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\player-workspace\src\ECL.PlayerWorkspace\ECL.PlayerWorkspace.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\world-generation-analysis\src\ECL.WorldGenerationAnalysis\ECL.WorldGenerationAnalysis.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\ai-agent-runtime\src\ECL.AiAgentRuntime\ECL.AiAgentRuntime.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\ai\src\ECL.Ai\ECL.Ai.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\multiplayer\src\ECL.Multiplayer\ECL.Multiplayer.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\shader-studio\src\ECL.ShaderStudio\ECL.ShaderStudio.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\browser\src\ECL.Browser\ECL.Browser.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\additions\recipe-explorer\src\ECL.RecipeExplorer\ECL.RecipeExplorer.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <Target Name="CopyAdditionHostAndModulesForLocalRun" AfterTargets="Build">
+    <PropertyGroup>
+      <AdditionHostBinDir Condition="Exists('$(EclRepoRoot)\src\ECL.AdditionHost\bin\$(Configuration)\net10.0\ECL.AdditionHost.dll')">$(EclRepoRoot)\src\ECL.AdditionHost\bin\$(Configuration)\net10.0</AdditionHostBinDir>
+      <AdditionHostBinDir Condition="'$(AdditionHostBinDir)' == '' and Exists('$(EclRepoRoot)\src\ECL.AdditionHost\bin\Debug\net10.0\ECL.AdditionHost.dll')">$(EclRepoRoot)\src\ECL.AdditionHost\bin\Debug\net10.0</AdditionHostBinDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <AdditionHostRuntimeFiles Include="$(AdditionHostBinDir)\ECL.AdditionHost.exe" Condition="'$(AdditionHostBinDir)' != '' and Exists('$(AdditionHostBinDir)\ECL.AdditionHost.exe')" />
+      <AdditionHostRuntimeFiles Include="$(AdditionHostBinDir)\ECL.AdditionHost" Condition="'$(AdditionHostBinDir)' != '' and Exists('$(AdditionHostBinDir)\ECL.AdditionHost')" />
+      <AdditionHostRuntimeFiles Include="$(AdditionHostBinDir)\ECL.AdditionHost.dll" Condition="'$(AdditionHostBinDir)' != '' and Exists('$(AdditionHostBinDir)\ECL.AdditionHost.dll')" />
+      <AdditionHostRuntimeFiles Include="$(AdditionHostBinDir)\ECL.AdditionHost.deps.json" Condition="'$(AdditionHostBinDir)' != '' and Exists('$(AdditionHostBinDir)\ECL.AdditionHost.deps.json')" />
+      <AdditionHostRuntimeFiles Include="$(AdditionHostBinDir)\ECL.AdditionHost.runtimeconfig.json" Condition="'$(AdditionHostBinDir)' != '' and Exists('$(AdditionHostBinDir)\ECL.AdditionHost.runtimeconfig.json')" />
+      <AdditionHostRuntimeFiles Include="$(AdditionHostBinDir)\Ecl.Additions.Contracts.dll" Condition="'$(AdditionHostBinDir)' != '' and Exists('$(AdditionHostBinDir)\Ecl.Additions.Contracts.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\vanilla-toolkit\src\ECL.VanillaToolkit\bin\$(Configuration)\net10.0\ECL.VanillaToolkit.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\vanilla-toolkit\src\ECL.VanillaToolkit\bin\$(Configuration)\net10.0\ECL.VanillaToolkit.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\diagnostic-engine\src\ECL.DiagnosticEngine\bin\$(Configuration)\net10.0\ECL.DiagnosticEngine.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\diagnostic-engine\src\ECL.DiagnosticEngine\bin\$(Configuration)\net10.0\ECL.DiagnosticEngine.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\performance-monitor\src\ECL.PerformanceMonitor\bin\$(Configuration)\net10.0\ECL.PerformanceMonitor.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\performance-monitor\src\ECL.PerformanceMonitor\bin\$(Configuration)\net10.0\ECL.PerformanceMonitor.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\performance-profiler\src\ECL.PerformanceProfiler\bin\$(Configuration)\net10.0\ECL.PerformanceProfiler.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\performance-profiler\src\ECL.PerformanceProfiler\bin\$(Configuration)\net10.0\ECL.PerformanceProfiler.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\network-diagnostics\src\ECL.NetworkDiagnostics\bin\$(Configuration)\net10.0\ECL.NetworkDiagnostics.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\network-diagnostics\src\ECL.NetworkDiagnostics\bin\$(Configuration)\net10.0\ECL.NetworkDiagnostics.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\nbt-explorer\src\ECL.NbtExplorer\bin\$(Configuration)\net10.0\ECL.NbtExplorer.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\nbt-explorer\src\ECL.NbtExplorer\bin\$(Configuration)\net10.0\ECL.NbtExplorer.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\github-project-center\src\ECL.GitHubProjectCenter\bin\$(Configuration)\net10.0\ECL.GitHubProjectCenter.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\github-project-center\src\ECL.GitHubProjectCenter\bin\$(Configuration)\net10.0\ECL.GitHubProjectCenter.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\world-region-selector\src\ECL.WorldRegionSelector\bin\$(Configuration)\net10.0\ECL.WorldRegionSelector.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\world-region-selector\src\ECL.WorldRegionSelector\bin\$(Configuration)\net10.0\ECL.WorldRegionSelector.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\schematic-preview\src\ECL.SchematicPreview\bin\$(Configuration)\net10.0\ECL.SchematicPreview.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\schematic-preview\src\ECL.SchematicPreview\bin\$(Configuration)\net10.0\ECL.SchematicPreview.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\resource-pack-studio\src\ECL.ResourcePackStudio\bin\$(Configuration)\net10.0\ECL.ResourcePackStudio.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\resource-pack-studio\src\ECL.ResourcePackStudio\bin\$(Configuration)\net10.0\ECL.ResourcePackStudio.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\appearance-enhance\src\ECL.AppearanceEnhance\bin\$(Configuration)\net10.0\ECL.AppearanceEnhance.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\appearance-enhance\src\ECL.AppearanceEnhance\bin\$(Configuration)\net10.0\ECL.AppearanceEnhance.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\map-art-studio\src\ECL.MapArtStudio\bin\$(Configuration)\net10.0\ECL.MapArtStudio.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\map-art-studio\src\ECL.MapArtStudio\bin\$(Configuration)\net10.0\ECL.MapArtStudio.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\music-player\src\ECL.MusicPlayer\bin\$(Configuration)\net10.0\ECL.MusicPlayer.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\music-player\src\ECL.MusicPlayer\bin\$(Configuration)\net10.0\ECL.MusicPlayer.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\music-player\agent\build\ecl-audio-bridge-agent.jar" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\music-player\agent\build\ecl-audio-bridge-agent.jar')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\media-engine\src\ECL.MediaEngine\bin\$(Configuration)\net10.0\ECL.MediaEngine.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\media-engine\src\ECL.MediaEngine\bin\$(Configuration)\net10.0\ECL.MediaEngine.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\player-workspace\src\ECL.PlayerWorkspace\bin\$(Configuration)\net10.0\ECL.PlayerWorkspace.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\player-workspace\src\ECL.PlayerWorkspace\bin\$(Configuration)\net10.0\ECL.PlayerWorkspace.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\world-generation-analysis\src\ECL.WorldGenerationAnalysis\bin\$(Configuration)\net10.0\ECL.WorldGenerationAnalysis.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\world-generation-analysis\src\ECL.WorldGenerationAnalysis\bin\$(Configuration)\net10.0\ECL.WorldGenerationAnalysis.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\ai-agent-runtime\src\ECL.AiAgentRuntime\bin\$(Configuration)\net10.0\ECL.AiAgentRuntime.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\ai-agent-runtime\src\ECL.AiAgentRuntime\bin\$(Configuration)\net10.0\ECL.AiAgentRuntime.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\ai\src\ECL.Ai\bin\$(Configuration)\net10.0\ECL.Ai.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\ai\src\ECL.Ai\bin\$(Configuration)\net10.0\ECL.Ai.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\multiplayer\src\ECL.Multiplayer\bin\$(Configuration)\net10.0\ECL.Multiplayer.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\multiplayer\src\ECL.Multiplayer\bin\$(Configuration)\net10.0\ECL.Multiplayer.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\shader-studio\src\ECL.ShaderStudio\bin\$(Configuration)\net10.0\ECL.ShaderStudio.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\shader-studio\src\ECL.ShaderStudio\bin\$(Configuration)\net10.0\ECL.ShaderStudio.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\browser\src\ECL.Browser\bin\$(Configuration)\net10.0\ECL.Browser.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\browser\src\ECL.Browser\bin\$(Configuration)\net10.0\ECL.Browser.dll')" />
+      <AdditionHostRuntimeFiles Include="$(MSBuildThisFileDirectory)..\..\additions\recipe-explorer\src\ECL.RecipeExplorer\bin\$(Configuration)\net10.0\ECL.RecipeExplorer.dll" Condition="Exists('$(MSBuildThisFileDirectory)..\..\additions\recipe-explorer\src\ECL.RecipeExplorer\bin\$(Configuration)\net10.0\ECL.RecipeExplorer.dll')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AdditionHostRuntimeFiles)"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true"
+          Condition="'@(AdditionHostRuntimeFiles)' != ''" />
+  </Target>
+</Project>

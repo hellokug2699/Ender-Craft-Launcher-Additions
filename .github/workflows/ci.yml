@@ -42,6 +42,10 @@ jobs:
         working-directory: Ender-Craft-Launcher-Additions
         run: dotnet build ECL.Additions.sln -c Release -p:EclRepoRoot="${{ github.workspace }}/Ender-Craft-Launcher"
 
+      - name: Test ECL.Additions.Tests
+        working-directory: Ender-Craft-Launcher-Additions
+        run: dotnet test tests/ECL.Additions.Tests/ECL.Additions.Tests.csproj -c Release --no-build -p:EclRepoRoot="${{ github.workspace }}/Ender-Craft-Launcher"
+
       - name: Verify catalog JSON and RSA-PSS signature
         working-directory: Ender-Craft-Launcher-Additions
         shell: pwsh

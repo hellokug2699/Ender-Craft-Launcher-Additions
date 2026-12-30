@@ -7,12 +7,14 @@
 ## 仓库目录结构
 
 - `additions/` — 全部 **25 个官方扩展**源码与结构化数据包（22 个功能扩展 + 3 个独立数据包扩展）
-- `ECL.Additions.sln` — 全部功能扩展的独立 .NET 10 解决方案
+- `tests/ECL.Additions.Tests/` — 全部官方扩展的隔离宿主与端到端集成测试套件（含多 JDK Audio Bridge Agent 实测）
+- `ECL.Additions.sln` — 全部功能扩展与测试套件的独立 .NET 10 解决方案
 - `catalog.json` — ECL 客户端读取的官方扩展总目录
 - `catalog.json.sig` — `catalog.json` 的独立 RSA-PSS-SHA256 签名信封
 - `trust/additions-trust.json` — 与主仓库 `build/additions-trust.json` 一致的官方公钥信任锚点
 - `scripts/pack-additions.ps1` — 确定性构建并打包全部 25 个官方扩展（生成 `.zip` 与 `addition.json` 文件清单）
 - `scripts/publish-addition.ps1` — 上传扩展资产至本仓库 GitHub Releases、更新 `catalog.json` 并生成 RSA-PSS-SHA256 签名
+- `scripts/build-audio-bridge-agents.ps1` — 编译多版本 Java（8 / 17 / 21 / 25 + Universal Multi-Release）Audio Bridge Agent JAR 与清单
 - `.github/workflows/` — 只读校验（`ci.yml` / `validate-catalog.yml`）与受控发布流水线（`publish-additions.yml`）
 
 ---
@@ -77,10 +79,13 @@
 确保同级目录存在主仓库 `../Ender-Craft-Launcher`（或通过 `-p:EclRepoRoot=<路径>` 指定）：
 
 ```powershell
-# 1. 构建全部 22 个功能扩展
+# 1. 构建全部 22 个功能扩展与测试套件
 dotnet build ECL.Additions.sln -c Release
 
-# 2. 打包全部 25 个官方扩展（输出至 artifacts/addition-packages）
+# 2. 运行全部官方扩展端到端隔离测试
+dotnet test tests/ECL.Additions.Tests/ECL.Additions.Tests.csproj -c Release --no-build
+
+# 3. 打包全部 25 个官方扩展（输出至 artifacts/addition-packages）
 pwsh -NoProfile -File scripts/pack-additions.ps1
 ```
 
