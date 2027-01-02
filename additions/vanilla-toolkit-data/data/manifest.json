@@ -1,46 +1,46 @@
 {
-    "schemaVersion":  1,
-    "packId":  "ecl.vanilla-toolkit.data",
-    "dataVersion":  "1.0.0",
-    "minecraftVersions":  [
-                              "1.20.1",
-                              "1.21.4"
-                          ],
-    "domains":  [
-                    {
-                        "name":  "registry",
-                        "schemaVersion":  1,
-                        "file":  "registry/1.20.1/registry.json",
-                        "size":  89611,
-                        "sha256":  "c6e64e21096db3f1b6509009d19954a77223ab9eaa0e1137a4aeb2235d8d1087"
-                    },
-                    {
-                        "name":  "registry",
-                        "schemaVersion":  1,
-                        "file":  "registry/1.21.4/registry.json",
-                        "size":  102714,
-                        "sha256":  "9cc0fac423e10a6b14d85ccf8091a778e53a6794b68cd72277e421901f30f63b"
-                    }
-                ],
-    "sources":  [
-                    {
-                        "id":  "official-registry-1.20.1",
-                        "name":  "Minecraft 1.20.1 原版注册表标识符",
-                        "url":  null,
-                        "license":  "仅保存事实性标识符与名称",
-                        "retrievedAtUtc":  "2027-01-02"
-                    },
-                    {
-                        "id":  "official-registry-1.21.4",
-                        "name":  "Minecraft 1.21.4 原版注册表标识符",
-                        "url":  null,
-                        "license":  "仅保存事实性标识符与名称",
-                        "retrievedAtUtc":  "2027-01-02"
-                    }
-                ],
-    "maintainer":  "ECL maintainers",
-    "updatedAtUtc":  "2027-01-02T00:00:00Z",
-    "quality":  "verified",
-    "license":  "事实性注册表标识符与名称",
-    "description":  "Vanilla Toolkit 原版注册表数据包（覆盖 1.20.1 共 110 条、1.21.4 共 126 条常用方块、物品、群系与实体）。"
+  "schemaVersion": 1,
+  "packId": "ecl.vanilla-toolkit.data",
+  "dataVersion": "1.0.0",
+  "minecraftVersions": [
+    "1.20.1",
+    "1.21.4"
+  ],
+  "domains": [
+    {
+      "name": "registry",
+      "schemaVersion": 1,
+      "file": "registry/1.20.1/registry.json",
+      "size": 87517,
+      "sha256": "b4592929db8a82b44288ce5ec4f7a5f0c7a33e662f0a770c765170ac1c1d3fd8"
+    },
+    {
+      "name": "registry",
+      "schemaVersion": 1,
+      "file": "registry/1.21.4/registry.json",
+      "size": 100316,
+      "sha256": "2cf360aa314c0093bd32f80b8d2db8c60f6c7221dc84f20446c5508fa5f3f10d"
+    }
+  ],
+  "sources": [
+    {
+      "id": "official-registry-1.20.1",
+      "name": "Minecraft 1.20.1 原版注册表标识符",
+      "url": null,
+      "license": "仅保存事实性标识符与名称",
+      "retrievedAtUtc": "2027-01-02"
+    },
+    {
+      "id": "official-registry-1.21.4",
+      "name": "Minecraft 1.21.4 原版注册表标识符",
+      "url": null,
+      "license": "仅保存事实性标识符与名称",
+      "retrievedAtUtc": "2027-01-02"
+    }
+  ],
+  "maintainer": "ECL maintainers",
+  "updatedAtUtc": "2027-01-02T00:00:00Z",
+  "quality": "verified",
+  "license": "事实性注册表标识符与名称",
+  "description": "Vanilla Toolkit 原版注册表数据包（覆盖 1.20.1 共 110 条、1.21.4 共 126 条常用方块、物品、群系与实体）。"
 }

@@ -66,7 +66,7 @@ foreach ($pkg in $packages) {
     }
 }
 
-$catalogJson = ($catalog | ConvertTo-Json -Depth 16)
+$catalogJson = (($catalog | ConvertTo-Json -Depth 16) -replace "`r`n", "`n" -replace "`r", "`n") + "`n"
 [System.IO.File]::WriteAllText($CatalogPath, $catalogJson, [System.Text.UTF8Encoding]::new($false))
 
 $privatePem = Get-Content $SigningKeyPath -Raw -Encoding UTF8
@@ -89,7 +89,8 @@ $envelope = [ordered]@{
     algorithm     = "RSA-PSS-SHA256"
     signature     = [Convert]::ToBase64String($sigBytes)
 }
-[System.IO.File]::WriteAllText($SignaturePath, ($envelope | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))
+$envelopeJson = (($envelope | ConvertTo-Json) -replace "`r`n", "`n" -replace "`r", "`n") + "`n"
+[System.IO.File]::WriteAllText($SignaturePath, $envelopeJson, [System.Text.UTF8Encoding]::new($false))
 
 if (Test-Path $TrustPath) {
     $trust = Get-Content $TrustPath -Raw -Encoding UTF8 | ConvertFrom-Json
