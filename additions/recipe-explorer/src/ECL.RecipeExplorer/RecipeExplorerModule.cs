@@ -69,9 +69,9 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             "snapshot.import" => await ImportRuntimeSnapshotAsync(payload, context, cancellationToken).ConfigureAwait(false),
             "bridge.spec" => BuildBridgeSpecJson(),
             "recipe.categories" => ListCategories(),
-            "recipe.search" => SearchRecipesAndItems(payload),
-            "recipe.lookup" => LookupRecipesForItem(payload),
-            "recipe.uses" => LookupUsesForItem(payload),
+            "recipe.search" => await SearchRecipesAndItemsAsync(payload, context, cancellationToken).ConfigureAwait(false),
+            "recipe.lookup" => await LookupRecipesForItemAsync(payload, context, cancellationToken).ConfigureAwait(false),
+            "recipe.uses" => await LookupUsesForItemAsync(payload, context, cancellationToken).ConfigureAwait(false),
             "recipe.tree" => BuildCraftingTree(payload),
             "villager.trades" => QueryVillagerTrades(payload),
             "loot.search" => SearchLootTables(payload),
@@ -539,7 +539,10 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             ? recipeType["modularmachinery:".Length..].ToLowerInvariant()
             : null;
 
-    private string SearchRecipesAndItems(string? payload)
+    private async Task<string> SearchRecipesAndItemsAsync(
+        string? payload,
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
     {
         var req = ParsePayload<SearchRequest>(payload);
         var query = req.Query?.Trim() ?? string.Empty;
@@ -547,7 +550,7 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         var modFilter = req.ModNamespace?.Trim();
         var limit = Math.Clamp(req.Limit <= 0 ? 40 : req.Limit, 1, 200);
 
-        var matchedRecipes = _index.Recipes.Values
+        var matchedList = _index.Recipes.Values
             .Where(r =>
             {
                 if (!string.IsNullOrWhiteSpace(typeFilter) &&
@@ -580,8 +583,10 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             .OrderByDescending(r => r.SourceKind == "runtime-snapshot")
             .ThenBy(r => r.RecipeId, StringComparer.Ordinal)
             .Take(limit)
-            .Select(FormatRecipeView)
             .ToArray();
+
+        await EnsureItemIconsLoadedAsync(matchedList, context, cancellationToken).ConfigureAwait(false);
+        var matchedRecipes = matchedList.Select(FormatRecipeView).ToArray();
 
         return JsonSerializer.Serialize(new
         {
@@ -595,7 +600,10 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         }, EclJson.Default);
     }
 
-    private string LookupRecipesForItem(string? payload)
+    private async Task<string> LookupRecipesForItemAsync(
+        string? payload,
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
     {
         var req = ParsePayload<ItemLookupRequest>(payload);
         var targetItem = NormalizeItemId(req.ItemId);
@@ -604,13 +612,15 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             throw new InvalidOperationException("recipe_explorer.item_required: 必须提供要查询合成配方的物品 ID（itemId）。");
         }
 
-        var recipes = _index.Recipes.Values
+        var recipeList = _index.Recipes.Values
             .Where(r => r.Outputs.Any(o => MatchesTargetItemId(o.ItemId, targetItem)))
             .OrderByDescending(r => r.SourceKind == "runtime-snapshot")
             .ThenBy(r => r.RecipeId, StringComparer.Ordinal)
             .Take(100)
-            .Select(FormatRecipeView)
             .ToArray();
+
+        await EnsureItemIconsLoadedAsync(recipeList, context, cancellationToken).ConfigureAwait(false);
+        var recipes = recipeList.Select(FormatRecipeView).ToArray();
 
         var matchingTrades = _index.VillagerTrades
             .Where(t => MatchesTargetItemId(t.SellItem, targetItem))
@@ -631,7 +641,10 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         }, EclJson.Default);
     }
 
-    private string LookupUsesForItem(string? payload)
+    private async Task<string> LookupUsesForItemAsync(
+        string? payload,
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
     {
         var req = ParsePayload<ItemLookupRequest>(payload);
         var targetItem = NormalizeItemId(req.ItemId);
@@ -645,15 +658,17 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             .Select(kv => "#" + kv.Key)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var uses = _index.Recipes.Values
+        var useList = _index.Recipes.Values
             .Where(r => r.Inputs.Any(i =>
                 MatchesTargetItemId(i.ItemOrTag, targetItem) ||
                 containingTags.Contains(i.ItemOrTag)))
             .OrderByDescending(r => r.SourceKind == "runtime-snapshot")
             .ThenBy(r => r.RecipeId, StringComparer.Ordinal)
             .Take(100)
-            .Select(FormatRecipeView)
             .ToArray();
+
+        await EnsureItemIconsLoadedAsync(useList, context, cancellationToken).ConfigureAwait(false);
+        var uses = useList.Select(FormatRecipeView).ToArray();
 
         return JsonSerializer.Serialize(new
         {
@@ -1032,6 +1047,98 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         {
             SeedBaselineVillagerTrades(state);
         }
+
+        // 5. 常用原版物品中英文兜底表（避免缺少客户端 JAR 时基础原版材料裸露 ID）
+        SeedBaselineVanillaItemNames(state);
+    }
+
+    private static void SeedBaselineVanillaItemNames(RecipeIndexState state)
+    {
+        (string Id, string Zh, string En)[] items =
+        [
+            ("minecraft:crafting_table", "工作台", "Crafting Table"),
+            ("minecraft:furnace", "熔炉", "Furnace"),
+            ("minecraft:chest", "箱子", "Chest"),
+            ("minecraft:trapped_chest", "陷阱箱", "Trapped Chest"),
+            ("minecraft:ender_chest", "末影箱", "Ender Chest"),
+            ("minecraft:stone", "石头", "Stone"),
+            ("minecraft:cobblestone", "圆石", "Cobblestone"),
+            ("minecraft:dirt", "泥土", "Dirt"),
+            ("minecraft:grass", "草方块", "Grass Block"),
+            ("minecraft:grass_block", "草方块", "Grass Block"),
+            ("minecraft:sand", "沙子", "Sand"),
+            ("minecraft:gravel", "沙砾", "Gravel"),
+            ("minecraft:glass", "玻璃", "Glass"),
+            ("minecraft:obsidian", "黑曜石", "Obsidian"),
+            ("minecraft:planks", "木板", "Wood Planks"),
+            ("minecraft:oak_planks", "橡木木板", "Oak Planks"),
+            ("minecraft:log", "原木", "Wood Log"),
+            ("minecraft:oak_log", "橡木原木", "Oak Log"),
+            ("minecraft:stick", "木棍", "Stick"),
+            ("minecraft:coal", "煤炭", "Coal"),
+            ("minecraft:charcoal", "木炭", "Charcoal"),
+            ("minecraft:iron_ingot", "铁锭", "Iron Ingot"),
+            ("minecraft:iron_nugget", "铁粒", "Iron Nugget"),
+            ("minecraft:iron_block", "铁块", "Block of Iron"),
+            ("minecraft:gold_ingot", "金锭", "Gold Ingot"),
+            ("minecraft:gold_nugget", "金粒", "Gold Nugget"),
+            ("minecraft:gold_block", "金块", "Block of Gold"),
+            ("minecraft:diamond", "钻石", "Diamond"),
+            ("minecraft:diamond_block", "钻石块", "Block of Diamond"),
+            ("minecraft:emerald", "绿宝石", "Emerald"),
+            ("minecraft:redstone", "红石粉", "Redstone Dust"),
+            ("minecraft:redstone_block", "红石块", "Block of Redstone"),
+            ("minecraft:redstone_torch", "红石火把", "Redstone Torch"),
+            ("minecraft:repeater", "红石中继器", "Redstone Repeater"),
+            ("minecraft:comparator", "红石比较器", "Redstone Comparator"),
+            ("minecraft:piston", "活塞", "Piston"),
+            ("minecraft:hopper", "漏斗", "Hopper"),
+            ("minecraft:lapis_lazuli", "青金石", "Lapis Lazuli"),
+            ("minecraft:dye@4", "青金石", "Lapis Lazuli"),
+            ("minecraft:quartz", "下界石英", "Nether Quartz"),
+            ("minecraft:glowstone_dust", "萤石粉", "Glowstone Dust"),
+            ("minecraft:glowstone", "萤石", "Glowstone"),
+            ("minecraft:ender_pearl", "末影珍珠", "Ender Pearl"),
+            ("minecraft:ender_eye", "末影之眼", "Eye of Ender"),
+            ("minecraft:blaze_rod", "烈焰棒", "Blaze Rod"),
+            ("minecraft:blaze_powder", "烈焰粉", "Blaze Powder"),
+            ("minecraft:nether_star", "下界之星", "Nether Star"),
+            ("minecraft:bucket", "铁桶", "Bucket"),
+            ("minecraft:water_bucket", "水桶", "Water Bucket"),
+            ("minecraft:lava_bucket", "岩浆桶", "Lava Bucket"),
+            ("minecraft:paper", "纸", "Paper"),
+            ("minecraft:book", "书", "Book"),
+            ("minecraft:leather", "皮革", "Leather"),
+            ("minecraft:string", "线", "String"),
+            ("minecraft:gunpowder", "火药", "Gunpowder"),
+            ("minecraft:slime_ball", "粘液球", "Slimeball"),
+            ("minecraft:bone", "骨头", "Bone"),
+            ("minecraft:feather", "羽毛", "Feather"),
+            ("minecraft:flint", "燧石", "Flint"),
+            ("minecraft:clay_ball", "黏土球", "Clay Ball"),
+            ("minecraft:brick", "红砖", "Brick"),
+            ("minecraft:netherbrick", "下界砖", "Nether Brick"),
+            ("minecraft:sugar", "糖", "Sugar"),
+            ("minecraft:wheat", "小麦", "Wheat"),
+            ("minecraft:apple", "苹果", "Apple"),
+            ("minecraft:golden_apple", "金苹果", "Golden Apple"),
+            ("minecraft:compass", "指南针", "Compass"),
+            ("minecraft:clock", "时钟", "Clock"),
+            ("minecraft:torch", "火把", "Torch"),
+            ("minecraft:tnt", "TNT", "TNT"),
+            ("minecraft:anvil", "铁砧", "Anvil"),
+            ("minecraft:enchanting_table", "附魔台", "Enchanting Table"),
+            ("minecraft:brewing_stand", "酿造台", "Brewing Stand"),
+            ("minecraft:beacon", "信标", "Beacon"),
+            ("minecraft:glass_bottle", "玻璃瓶", "Glass Bottle"),
+            ("minecraft:ghast_tear", "恶魂之泪", "Ghast Tear"),
+            ("minecraft:magma_cream", "岩浆膏", "Magma Cream"),
+        ];
+
+        foreach (var (id, zh, en) in items)
+        {
+            state.ItemNames.TryAdd(id, new LocalizedItemName(zh, en));
+        }
     }
 
     private static void SeedBaselineVillagerTrades(RecipeIndexState state)
@@ -1085,7 +1192,19 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             }
         }
 
-        // 2. 扫描存档数据包 saves/<world>/datapacks/*.zip
+        // 2. 扫描资源包 resourcepacks/*.zip（补齐 1.12.2 / 整合包汉化语言文件与物品贴图 PNG）
+        var rpListing = await context.ListInstanceDirectoryAsync(instanceId, "resourcepacks", 64, cancellationToken).ConfigureAwait(false);
+        if (rpListing.Success)
+        {
+            foreach (var entry in rpListing.Entries
+                .Where(e => !e.IsDirectory && e.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                state.DiscoveredArchives.Add(new ArchiveTarget(entry.RelativePath, "resourcepack"));
+            }
+        }
+
+        // 3. 扫描存档数据包 saves/<world>/datapacks/*.zip
         if (!string.IsNullOrWhiteSpace(req.WorldName))
         {
             var dpDir = $"saves/{req.WorldName.Trim()}/datapacks";
@@ -1147,6 +1266,17 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
                     if (matchedCats.Count > 0)
                     {
                         catalystTextures.Add((rel, matchedCats));
+                    }
+
+                    TryIndexItemTextureLocation(rel, archiveRelPath, sourceKind, index);
+                    continue;
+                }
+
+                if (string.Equals(sourceKind, "resourcepack", StringComparison.Ordinal))
+                {
+                    if (IsLangPath(rel))
+                    {
+                        relevantEntries.Add(rel);
                     }
 
                     continue;
@@ -1566,13 +1696,18 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         AdditionHostContext context,
         CancellationToken cancellationToken)
     {
-        var listing = await context.ListInstanceDirectoryAsync(instanceId, "config/modularmachinery/recipes", 128, cancellationToken).ConfigureAwait(false);
-        if (!listing.Success)
+        var jsonEntries = await CollectInstanceJsonFilesRecursiveAsync(
+            instanceId,
+            "config/modularmachinery/recipes",
+            maxFiles: 1024,
+            context,
+            cancellationToken).ConfigureAwait(false);
+        if (jsonEntries.Count == 0)
         {
             return;
         }
 
-        foreach (var entry in listing.Entries.Where(e => !e.IsDirectory && e.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)).Take(128))
+        foreach (var entry in jsonEntries)
         {
             var read = await context.ReadInstanceFileAsync(instanceId, entry.RelativePath, cancellationToken).ConfigureAwait(false);
             if (!read.Success || read.Content is not { Length: > 0 })
@@ -1690,13 +1825,18 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         AdditionHostContext context,
         CancellationToken cancellationToken)
     {
-        var listing = await context.ListInstanceDirectoryAsync(instanceId, "config/modularmachinery/machinery", 256, cancellationToken).ConfigureAwait(false);
-        if (!listing.Success)
+        var jsonEntries = await CollectInstanceJsonFilesRecursiveAsync(
+            instanceId,
+            "config/modularmachinery/machinery",
+            maxFiles: 512,
+            context,
+            cancellationToken).ConfigureAwait(false);
+        if (jsonEntries.Count == 0)
         {
             return;
         }
 
-        foreach (var entry in listing.Entries.Where(e => !e.IsDirectory && e.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)).Take(256))
+        foreach (var entry in jsonEntries)
         {
             var bytes = await ReadInstanceFileBoundedStreamAsync(instanceId, entry.RelativePath, 1024 * 1024, context, cancellationToken).ConfigureAwait(false);
             if (bytes is not { Length: > 0 })
@@ -1719,6 +1859,51 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
                 state.Machines[bp.MachineId] = bp;
             }
         }
+    }
+
+    private static async Task<List<(string Name, string RelativePath)>> CollectInstanceJsonFilesRecursiveAsync(
+        string instanceId,
+        string rootRelativePath,
+        int maxFiles,
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
+    {
+        var results = new List<(string Name, string RelativePath)>();
+        var queue = new Queue<string>();
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        queue.Enqueue(rootRelativePath);
+        visited.Add(rootRelativePath);
+
+        while (queue.Count > 0 && results.Count < maxFiles && visited.Count <= 256)
+        {
+            var dir = queue.Dequeue();
+            var listing = await context.ListInstanceDirectoryAsync(instanceId, dir, 512, cancellationToken).ConfigureAwait(false);
+            if (!listing.Success)
+            {
+                continue;
+            }
+
+            foreach (var entry in listing.Entries)
+            {
+                if (entry.IsDirectory)
+                {
+                    if (!string.IsNullOrWhiteSpace(entry.RelativePath) && visited.Add(entry.RelativePath))
+                    {
+                        queue.Enqueue(entry.RelativePath);
+                    }
+                }
+                else if (entry.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                {
+                    results.Add((entry.Name, entry.RelativePath));
+                    if (results.Count >= maxFiles)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        return results;
     }
 
     private static async Task<byte[]?> ReadInstanceFileBoundedStreamAsync(
@@ -2178,12 +2363,76 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
                 key.EndsWith(".name", StringComparison.Ordinal))
             {
                 var core = key[(key.IndexOf('.') + 1)..^5];
-                var itemId = core.Contains(':') ? core.ToLowerInvariant() : $"{modNs}:{core.Replace('.', '_').ToLowerInvariant()}";
-                index.ItemNames[itemId] = isZh
-                    ? MergeItemNames(index.ItemNames.GetValueOrDefault(itemId), zhCn: val, enUs: null)
-                    : MergeItemNames(index.ItemNames.GetValueOrDefault(itemId), zhCn: null, enUs: val);
+                var primaryId = core.Contains(':') ? core.ToLowerInvariant() : $"{modNs}:{core.Replace('.', '_').ToLowerInvariant()}";
+                RegisterLocalizedName(index, primaryId, isZh, val);
+
+                // 1.12.2 常见多段键：item.<mod>.<name>.name 或 item.<mod>.<group>.<name>.name
+                if (!core.Contains(':'))
+                {
+                    var prefix = modNs + ".";
+                    if (core.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && core.Length > prefix.Length)
+                    {
+                        var stripped = core[prefix.Length..];
+                        RegisterLocalizedName(index, $"{modNs}:{stripped.Replace('.', '_').ToLowerInvariant()}", isZh, val);
+                        RegisterLocalizedName(index, $"{modNs}:{ToSnakeCase(stripped)}", isZh, val);
+                    }
+
+                    RegisterLocalizedName(index, $"{modNs}:{ToSnakeCase(core)}", isZh, val);
+                    var lastDot = core.LastIndexOf('.');
+                    var leaf = (lastDot >= 0 ? core[(lastDot + 1)..] : core).Trim();
+                    if (leaf.Length >= 3)
+                    {
+                        var leafKey = $"{modNs}|{ToSnakeCase(leaf)}";
+                        index.ItemNameByLeaf[leafKey] = isZh
+                            ? MergeItemNames(index.ItemNameByLeaf.GetValueOrDefault(leafKey), zhCn: val, enUs: null)
+                            : MergeItemNames(index.ItemNameByLeaf.GetValueOrDefault(leafKey), zhCn: null, enUs: val);
+                    }
+                }
             }
         }
+    }
+
+    private static void RegisterLocalizedName(RecipeIndexState index, string itemId, bool isZh, string val)
+    {
+        index.ItemNames[itemId] = isZh
+            ? MergeItemNames(index.ItemNames.GetValueOrDefault(itemId), zhCn: val, enUs: null)
+            : MergeItemNames(index.ItemNames.GetValueOrDefault(itemId), zhCn: null, enUs: val);
+    }
+
+    private static string ToSnakeCase(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return string.Empty;
+        }
+
+        var sb = new StringBuilder(raw.Length + 8);
+        for (var i = 0; i < raw.Length; i++)
+        {
+            var ch = raw[i];
+            if (ch is '.' or '-' or ' ')
+            {
+                if (sb.Length > 0 && sb[^1] != '_')
+                {
+                    sb.Append('_');
+                }
+            }
+            else if (char.IsUpper(ch))
+            {
+                if (i > 0 && sb.Length > 0 && sb[^1] != '_' && char.IsLower(raw[i - 1]))
+                {
+                    sb.Append('_');
+                }
+
+                sb.Append(char.ToLowerInvariant(ch));
+            }
+            else
+            {
+                sb.Append(char.ToLowerInvariant(ch));
+            }
+        }
+
+        return sb.ToString().Trim('_');
     }
 
     private static void ParseLangJson(string entryPath, byte[] bytes, RecipeIndexState index)
@@ -3015,7 +3264,8 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
                         gridSlots[r * 3 + c] = new
                         {
                             itemOrTag = ing.ItemOrTag,
-                            displayName = ing.ItemOrTag.StartsWith('#') ? $"#{ing.ItemOrTag[1..]}" : GetItemDisplayName(ing.ItemOrTag),
+                            displayName = FormatIngredientDisplayName(ing.ItemOrTag),
+                            iconDataUri = ResolveItemIconDataUri(ing.ItemOrTag),
                             count = 1,
                         };
                     }
@@ -3045,7 +3295,8 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             inputs = recipe.Inputs.Select(i => new
             {
                 i.ItemOrTag,
-                displayName = i.ItemOrTag.StartsWith('#') ? $"标签 {i.ItemOrTag}" : GetItemDisplayName(i.ItemOrTag),
+                displayName = FormatIngredientDisplayName(i.ItemOrTag),
+                iconDataUri = ResolveItemIconDataUri(i.ItemOrTag),
                 i.Count,
                 i.Slot,
                 expandedTagSamples = i.ItemOrTag.StartsWith('#') && _index.ResolvedTags.TryGetValue(i.ItemOrTag[1..], out var members)
@@ -3056,10 +3307,168 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             {
                 o.ItemId,
                 displayName = GetItemDisplayName(o.ItemId),
+                iconDataUri = ResolveItemIconDataUri(o.ItemId),
                 o.Count,
                 o.Chance,
             }).ToArray(),
         };
+    }
+
+    private string FormatIngredientDisplayName(string itemOrTag)
+    {
+        if (!itemOrTag.StartsWith('#'))
+        {
+            return GetItemDisplayName(itemOrTag);
+        }
+
+        var tagKey = NormalizeItemId(itemOrTag[1..]);
+        if (_index.ResolvedTags.TryGetValue(tagKey, out var members) && members.Count > 0)
+        {
+            var sample = members.OrderBy(m => m, StringComparer.Ordinal).First();
+            var sampleName = GetItemDisplayName(sample);
+            if (!string.Equals(sampleName, sample, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{sampleName}（同类标签）";
+            }
+        }
+
+        return $"#{itemOrTag[1..]}";
+    }
+
+    private string? ResolveItemIconDataUri(string itemOrTag)
+    {
+        var itemId = itemOrTag.StartsWith('#') ? ResolvePrimaryItemFromTag(itemOrTag) : itemOrTag;
+        if (string.IsNullOrWhiteSpace(itemId) || itemId.StartsWith('#'))
+        {
+            return null;
+        }
+
+        if (_index.ItemIcons.TryGetValue(itemId, out var exact))
+        {
+            return exact;
+        }
+
+        var clean = StripMetadataSuffix(itemId);
+        return _index.ItemIcons.TryGetValue(clean, out var cleanIcon) ? cleanIcon : null;
+    }
+
+    private static void TryIndexItemTextureLocation(
+        string entryPath,
+        string archiveRelPath,
+        string sourceKind,
+        RecipeIndexState index)
+    {
+        // 匹配 assets/<ns>/textures/(item|items|block|blocks)/.../<name>.png
+        var normalized = entryPath.Replace('\\', '/');
+        if (!normalized.StartsWith("assets/", StringComparison.OrdinalIgnoreCase) ||
+            !normalized.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var parts = normalized.Split('/');
+        if (parts.Length < 5 || !string.Equals(parts[2], "textures", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var folder = parts[3].ToLowerInvariant();
+        var isItemFolder = folder is "item" or "items";
+        var isBlockFolder = folder is "block" or "blocks";
+        if (!isItemFolder && !isBlockFolder)
+        {
+            return;
+        }
+
+        var ns = parts[1].ToLowerInvariant();
+        var fileName = Path.GetFileNameWithoutExtension(parts[^1]).ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            return;
+        }
+
+        var itemKey = $"{ns}:{fileName}";
+        var isResourcePack = string.Equals(sourceKind, "resourcepack", StringComparison.Ordinal);
+
+        // 优先保留：资源包 > item 贴图 > block 贴图
+        if (isResourcePack || isItemFolder || !index.ItemTextureLocations.ContainsKey(itemKey))
+        {
+            index.ItemTextureLocations[itemKey] = (archiveRelPath, normalized);
+        }
+
+        // 方块常见侧面/正面贴图（如 crafting_table_front / furnace_front_off）同步注册为基础方块 ID 回退
+        if (isBlockFolder)
+        {
+            foreach (var suffix in new[] { "_front_off", "_front", "_top", "_side" })
+            {
+                if (fileName.EndsWith(suffix, StringComparison.Ordinal) && fileName.Length > suffix.Length + 1)
+                {
+                    var baseKey = $"{ns}:{fileName[..^suffix.Length]}";
+                    index.ItemTextureLocations.TryAdd(baseKey, (archiveRelPath, normalized));
+                }
+            }
+        }
+    }
+
+    private async Task EnsureItemIconsLoadedAsync(
+        IEnumerable<IndexedRecipe> recipes,
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_index.InstanceId) || _index.ItemTextureLocations.Count == 0 || _index.ItemIcons.Count >= 4096)
+        {
+            return;
+        }
+
+        var needed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in recipes)
+        {
+            foreach (var i in r.Inputs)
+            {
+                var id = i.ItemOrTag.StartsWith('#') ? ResolvePrimaryItemFromTag(i.ItemOrTag) : i.ItemOrTag;
+                if (!string.IsNullOrWhiteSpace(id) && !id.StartsWith('#'))
+                {
+                    needed.Add(StripMetadataSuffix(id));
+                }
+            }
+
+            foreach (var o in r.Outputs)
+            {
+                if (!string.IsNullOrWhiteSpace(o.ItemId))
+                {
+                    needed.Add(StripMetadataSuffix(o.ItemId));
+                }
+            }
+        }
+
+        var reads = 0;
+        foreach (var itemId in needed)
+        {
+            if (reads >= 64 || _index.ItemIcons.Count >= 4096)
+            {
+                break;
+            }
+
+            if (_index.ItemIcons.ContainsKey(itemId))
+            {
+                continue;
+            }
+
+            if (!_index.ItemTextureLocations.TryGetValue(itemId, out var loc))
+            {
+                continue;
+            }
+
+            reads++;
+            var read = await context.ExecuteArchiveOperationAsync(
+                new AdditionArchiveRequest("read", "instance", _index.InstanceId, loc.ArchivePath, loc.EntryPath, 0, 16384),
+                cancellationToken).ConfigureAwait(false);
+            if (read.Success && read.Content is { Length: > 8 and <= 16384 } &&
+                read.Content[0] == 0x89 && read.Content[1] == 0x50)
+            {
+                _index.ItemIcons[itemId] = "data:image/png;base64," + Convert.ToBase64String(read.Content);
+            }
+        }
     }
 
     private (string CatalystItemId, string DisplayName, string LayoutKind, string? IconDataUri) ResolveCategoryMetadata(string recipeType)
@@ -3146,6 +3555,26 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
             if (!string.IsNullOrWhiteSpace(exact.EnUs))
             {
                 return exact.EnUs;
+            }
+        }
+
+        var colon = clean.IndexOf(':');
+        if (colon > 0 && colon < clean.Length - 1)
+        {
+            var ns = clean[..colon];
+            var path = clean[(colon + 1)..];
+            var leafKey = $"{ns}|{ToSnakeCase(path)}";
+            if (_index.ItemNameByLeaf.TryGetValue(leafKey, out var leafName))
+            {
+                if (!string.IsNullOrWhiteSpace(leafName.ZhCn))
+                {
+                    return leafName.ZhCn;
+                }
+
+                if (!string.IsNullOrWhiteSpace(leafName.EnUs))
+                {
+                    return leafName.EnUs;
+                }
             }
         }
 
@@ -3408,6 +3837,9 @@ public sealed class RecipeExplorerModule : IAdditionModule, IAdditionModuleComma
         public List<string> ScannedArchives { get; } = [];
         public Dictionary<string, IndexedRecipe> Recipes { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, LocalizedItemName> ItemNames { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, LocalizedItemName> ItemNameByLeaf { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, (string ArchivePath, string EntryPath)> ItemTextureLocations { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> ItemIcons { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, HashSet<string>> Tags { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, HashSet<string>> ResolvedTags { get; } = new(StringComparer.OrdinalIgnoreCase);
         public List<VillagerTradeEntry> VillagerTrades { get; } = [];
