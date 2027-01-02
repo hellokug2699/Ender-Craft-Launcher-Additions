@@ -589,7 +589,7 @@ public sealed class BrowserModule : IAdditionModule, IAdditionModuleCommandHandl
         if (flags.Any(f => f.Contains("--no-sandbox", StringComparison.OrdinalIgnoreCase) ||
                            f.Contains("--disable-web-security", StringComparison.OrdinalIgnoreCase)))
         {
-            throw new InvalidOperationException("browser.sandbox_disable_forbidden: 严禁关闭 Chromium 沙箱或同源安全策略（ADR 0074）。");
+            throw new InvalidOperationException("browser.sandbox_disable_forbidden: 禁止关闭 Chromium 沙箱或同源安全策略。");
         }
 
         var major = req.DetectedChromiumMajor <= 0 ? MinimumChromiumMajor : req.DetectedChromiumMajor;

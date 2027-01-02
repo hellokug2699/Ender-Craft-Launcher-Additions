@@ -46,53 +46,145 @@ public sealed class LocalLoopbackTransportAdapter : IMultiplayerTransportAdapter
     public void ReleaseEndpoint(string sessionId) => _activePorts.TryRemove(sessionId, out _);
 }
 
-/// <summary>真实局域网/本机 TCP 监听传输适配器：打开受管 <see cref="TcpListener"/> 并在关闭会话时释放套接字。</summary>
+/// <summary>真实局域网 TCP 监听与双向字节转发适配器：绑定局域网地址并将入站连接转发至本机游戏端口。</summary>
 public sealed class LanTcpSessionTransportAdapter : IMultiplayerTransportAdapter
 {
-    private readonly ConcurrentDictionary<string, TcpListener> _listeners = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, RelayEntry> _listeners = new(StringComparer.Ordinal);
 
     public string AdapterId => "lan-tcp";
-    public string DisplayName => "局域网 TCP 直连传输适配器";
+    public string DisplayName => "局域网 TCP 直连转发适配器";
     public bool SupportsDirectP2P => true;
 
     public TransportEndpoint PrepareEndpoint(string sessionId, int localGamePort)
     {
         ReleaseEndpoint(sessionId);
         var desiredPort = localGamePort is >= 1024 and <= 65535 ? localGamePort : 0;
+        var targetPort = localGamePort is >= 1024 and <= 65535 ? localGamePort : 25565;
         TcpListener? listener = null;
+        var bindAddress = IPAddress.Any;
         try
         {
-            listener = new TcpListener(IPAddress.Loopback, desiredPort);
-            listener.Start(backlog: 8);
+            listener = new TcpListener(bindAddress, desiredPort);
+            listener.Start(backlog: 16);
         }
-        catch (SocketException) when (desiredPort != 0)
+        catch (SocketException)
         {
             listener?.Stop();
-            listener = new TcpListener(IPAddress.Loopback, 0);
-            listener.Start(backlog: 8);
+            try
+            {
+                listener = new TcpListener(IPAddress.Any, 0);
+                listener.Start(backlog: 16);
+            }
+            catch (SocketException)
+            {
+                listener?.Stop();
+                bindAddress = IPAddress.Loopback;
+                listener = new TcpListener(bindAddress, 0);
+                listener.Start(backlog: 16);
+            }
         }
 
-        _listeners[sessionId] = listener;
+        var cts = new CancellationTokenSource();
         var boundPort = ((IPEndPoint)listener.LocalEndpoint).Port;
-        return new TransportEndpoint(AdapterId, "127.0.0.1", boundPort, "lan-tcp-listener", DateTimeOffset.UtcNow);
+        var entry = new RelayEntry(listener, cts, targetPort);
+        _listeners[sessionId] = entry;
+        _ = Task.Run(() => AcceptLoopAsync(entry, cts.Token));
+
+        var advertisedIp = bindAddress.Equals(IPAddress.Any) ? DetectLocalIpv4Address() : "127.0.0.1";
+        return new TransportEndpoint(AdapterId, advertisedIp, boundPort, "lan-tcp-relay", DateTimeOffset.UtcNow);
     }
 
     public bool IsEndpointActive(string sessionId) =>
-        _listeners.TryGetValue(sessionId, out var listener) && listener.Server.IsBound;
+        _listeners.TryGetValue(sessionId, out var entry) && entry.Listener.Server.IsBound && !entry.Cts.IsCancellationRequested;
 
     public void ReleaseEndpoint(string sessionId)
     {
-        if (_listeners.TryRemove(sessionId, out var listener))
+        if (_listeners.TryRemove(sessionId, out var entry))
         {
             try
             {
-                listener.Stop();
+                entry.Cts.Cancel();
+                entry.Listener.Stop();
+                entry.Cts.Dispose();
             }
             catch
             {
             }
         }
     }
+
+    private static async Task AcceptLoopAsync(RelayEntry entry, CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            TcpClient? incoming = null;
+            try
+            {
+                incoming = await entry.Listener.AcceptTcpClientAsync(cancellationToken).ConfigureAwait(false);
+                _ = Task.Run(() => RelayClientAsync(incoming, entry.TargetPort, cancellationToken), cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                incoming?.Dispose();
+                break;
+            }
+            catch
+            {
+                incoming?.Dispose();
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    break;
+                }
+            }
+        }
+    }
+
+    private static async Task RelayClientAsync(TcpClient incoming, int targetPort, CancellationToken cancellationToken)
+    {
+        using var client = incoming;
+        using var upstream = new TcpClient();
+        try
+        {
+            await upstream.ConnectAsync(IPAddress.Loopback, targetPort, cancellationToken).ConfigureAwait(false);
+            using var clientStream = client.GetStream();
+            using var upstreamStream = upstream.GetStream();
+            var up = clientStream.CopyToAsync(upstreamStream, cancellationToken);
+            var down = upstreamStream.CopyToAsync(clientStream, cancellationToken);
+            await Task.WhenAny(up, down).ConfigureAwait(false);
+        }
+        catch
+        {
+        }
+    }
+
+    private static string DetectLocalIpv4Address()
+    {
+        try
+        {
+            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up ||
+                    ni.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel)
+                {
+                    continue;
+                }
+
+                var addr = ni.GetIPProperties().UnicastAddresses
+                    .FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address));
+                if (addr is not null)
+                {
+                    return addr.Address.ToString();
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return "127.0.0.1";
+    }
+
+    private sealed record RelayEntry(TcpListener Listener, CancellationTokenSource Cts, int TargetPort);
 }
 
 /// <summary>

@@ -23,14 +23,14 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
     private static readonly IReadOnlyDictionary<string, VersionSupportProfile> VersionProfiles =
         new Dictionary<string, VersionSupportProfile>(StringComparer.OrdinalIgnoreCase)
         {
-            ["1.16.5"] = new("1.16.5", "LimitedSupport", "legacy-layered", "1.16.5 采用旧版群系层叠算法，当前提供区域网格结构候选与近似气候群系分布。"),
-            ["1.18.2"] = new("1.18.2", "ExactSupport", "multi-noise-1.18", "支持 1.18.2 原版 Multi-Noise 参数空间与结构盐值网格。"),
-            ["1.19.4"] = new("1.19.4", "ExactSupport", "multi-noise-1.19", "支持 1.19.4 原版 Multi-Noise 群系采样与结构网格。"),
-            ["1.20.1"] = new("1.20.1", "ExactSupport", "multi-noise-1.20", "支持 1.20.1 原版 Multi-Noise 群系采样与结构网格。"),
-            ["1.20.4"] = new("1.20.4", "ExactSupport", "multi-noise-1.20", "支持 1.20.4 原版 Multi-Noise 群系采样与结构网格。"),
-            ["1.21.1"] = new("1.21.1", "ExactSupport", "multi-noise-1.21", "支持 1.21.1 原版 Multi-Noise 群系采样与结构网格（含 Trial Chambers 盐值）。"),
-            ["1.21.4"] = new("1.21.4", "ExactSupport", "multi-noise-1.21", "支持 1.21.4 原版 Multi-Noise 群系采样与 Pale Garden / 结构网格。"),
-            ["26.1"] = new("26.1", "LimitedSupport", "multi-noise-26.1", "26.1 处于增量适配阶段，群系与结构坐标以候选参考展示。"),
+            ["1.16.5"] = new("1.16.5", "LimitedSupport", "legacy-layered-approx", "1.16.5 采用近似气候层叠模型与结构网格参考；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["1.18.2"] = new("1.18.2", "Approximate", "approx-multi-noise-1.18", "群系与结构坐标采用近似二维噪声与区域网格模型（参考用）；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["1.19.4"] = new("1.19.4", "Approximate", "approx-multi-noise-1.19", "群系与结构坐标采用近似二维噪声与区域网格模型（参考用）；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["1.20.1"] = new("1.20.1", "Approximate", "approx-multi-noise-1.20", "群系与结构坐标采用近似二维噪声与区域网格模型（参考用）；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["1.20.4"] = new("1.20.4", "Approximate", "approx-multi-noise-1.20", "群系与结构坐标采用近似二维噪声与区域网格模型（参考用）；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["1.21.1"] = new("1.21.1", "Approximate", "approx-multi-noise-1.21", "群系与结构坐标采用近似二维噪声与区域网格模型（含试炼密室盐值网格）；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["1.21.4"] = new("1.21.4", "Approximate", "approx-multi-noise-1.21", "群系与结构坐标采用近似二维噪声与区域网格模型（含苍白之园与试炼密室）；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
+            ["26.1"] = new("26.1", "LimitedSupport", "approx-multi-noise-26.1", "26.1 处于增量适配阶段，群系与结构坐标为近似参考；史莱姆区块与要塞环为精确 Java 48-bit LCG 算法。"),
         };
 
     private static readonly StructureSpec[] OverworldStructures =
@@ -43,10 +43,10 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
         new("trial_chambers", "试炼密室", 34, 12, 94251327, "#F97316"),
     ];
 
+    private static readonly StructureSpec NetherFortressSpec = new("nether_fortress", "下界要塞", 27, 4, 30084232, "#DC2626");
+    private static readonly StructureSpec BastionRemnantSpec = new("bastion_remnant", "堡垒遗迹", 27, 4, 30084232, "#F59E0B");
     private static readonly StructureSpec[] NetherStructures =
     [
-        new("nether_fortress", "下界要塞", 27, 4, 30084232, "#DC2626"),
-        new("bastion_remnant", "堡垒遗迹", 27, 4, 30084232, "#F59E0B"),
         new("ruined_portal_nether", "下界废弃传送门", 25, 10, 34222645, "#A855F7"),
     ];
 
@@ -446,22 +446,52 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
             {
                 var cx = centerChunkX + dx;
                 var cz = centerChunkZ + dz;
-                var sample = SampleBiome(numericSeed, dimension, cx, cz);
+                var sample = SampleBiome(numericSeed, dimension, cx, cz, profile.Version);
                 tiles.Add(new BiomeSampleTile(cx, cz, sample.BiomeId, sample.DisplayName, sample.ColorHex));
                 biomeHistogram[sample.BiomeId] = biomeHistogram.TryGetValue(sample.BiomeId, out var c) ? c + 1 : 1;
             }
         }
 
+        var supportsTrialChambers = SupportsTrialChambers(profile.Version);
         var specs = dimension switch
         {
             "the_nether" => NetherStructures,
             "the_end" => EndStructures,
-            _ => OverworldStructures,
+            _ => supportsTrialChambers
+                ? OverworldStructures
+                : OverworldStructures.Where(s => s.Id != "trial_chambers").ToArray(),
         };
 
         var structures = new List<StructureCandidate>();
         if (!string.Equals(profile.SupportStatus, "Unsupported", StringComparison.Ordinal))
         {
+            if (dimension == "the_nether")
+            {
+                // Minecraft 原版下界要塞与堡垒遗迹共享 nether_complexes 盐值与网格，在同一区域内互斥二选一（2/5 要塞，3/5 堡垒）。
+                var minRx = FloorDiv(centerChunkX - radius * 8, NetherFortressSpec.Spacing);
+                var maxRx = FloorDiv(centerChunkX + radius * 8, NetherFortressSpec.Spacing);
+                var minRz = FloorDiv(centerChunkZ - radius * 8, NetherFortressSpec.Spacing);
+                var maxRz = FloorDiv(centerChunkZ + radius * 8, NetherFortressSpec.Spacing);
+                for (var rz = minRz; rz <= maxRz && structures.Count < 48; rz++)
+                {
+                    for (var rx = minRx; rx <= maxRx && structures.Count < 48; rx++)
+                    {
+                        var (sx, sz, isFortress) = PredictNetherComplexChunk(numericSeed, rx, rz);
+                        var chosen = isFortress ? NetherFortressSpec : BastionRemnantSpec;
+                        var biome = SampleBiome(numericSeed, dimension, sx, sz, profile.Version);
+                        structures.Add(new StructureCandidate(
+                            chosen.Id,
+                            chosen.DisplayName,
+                            sx,
+                            sz,
+                            sx * 16 + 8,
+                            sz * 16 + 8,
+                            biome.BiomeId,
+                            chosen.ColorHex));
+                    }
+                }
+            }
+
             foreach (var spec in specs)
             {
                 var minRx = FloorDiv(centerChunkX - radius * 8, spec.Spacing);
@@ -474,7 +504,7 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
                     for (var rx = minRx; rx <= maxRx && structures.Count < 48; rx++)
                     {
                         var (sx, sz) = PredictRegionStructureChunk(numericSeed, rx, rz, spec);
-                        var biome = SampleBiome(numericSeed, dimension, sx, sz);
+                        var biome = SampleBiome(numericSeed, dimension, sx, sz, profile.Version);
                         structures.Add(new StructureCandidate(
                             spec.Id,
                             spec.DisplayName,
@@ -512,16 +542,55 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
         var regionSeed = unchecked(regionX * 341873128712L + regionZ * 132897987541L + worldSeed + spec.Salt);
         var state = (regionSeed ^ 0x5DEECE66DL) & ((1L << 48) - 1);
         var bound = Math.Max(1, spec.Spacing - spec.Separation);
-        var ox = NextJavaInt(ref state, bound);
-        var oz = NextJavaInt(ref state, bound);
+        var ox = NextJavaIntExact(ref state, bound);
+        var oz = NextJavaIntExact(ref state, bound);
         return (regionX * spec.Spacing + ox, regionZ * spec.Spacing + oz);
     }
 
-    private static int NextJavaInt(ref long state, int bound)
+    private static (int ChunkX, int ChunkZ, bool IsFortress) PredictNetherComplexChunk(long worldSeed, int regionX, int regionZ)
     {
-        state = (state * 0x5DEECE66DL + 0xBL) & ((1L << 48) - 1);
-        var bits = (int)((ulong)state >> 17);
-        return Math.Abs(bits) % bound;
+        var regionSeed = unchecked(regionX * 341873128712L + regionZ * 132897987541L + worldSeed + NetherFortressSpec.Salt);
+        var state = (regionSeed ^ 0x5DEECE66DL) & ((1L << 48) - 1);
+        var bound = Math.Max(1, NetherFortressSpec.Spacing - NetherFortressSpec.Separation);
+        var ox = NextJavaIntExact(ref state, bound);
+        var oz = NextJavaIntExact(ref state, bound);
+        var isFortress = NextJavaIntExact(ref state, 5) < 2;
+        return (regionX * NetherFortressSpec.Spacing + ox, regionZ * NetherFortressSpec.Spacing + oz, isFortress);
+    }
+
+    private static bool SupportsTrialChambers(string version)
+    {
+        var parts = version.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2 &&
+            int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var major) &&
+            int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minor))
+        {
+            return major > 1 || (major == 1 && minor >= 21);
+        }
+
+        return false;
+    }
+
+    private static bool SupportsPaleGarden(string version)
+    {
+        var parts = version.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2 &&
+            int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var major) &&
+            int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minor))
+        {
+            if (major > 1)
+            {
+                return true;
+            }
+
+            if (major == 1 && minor == 21)
+            {
+                var patch = parts.Length >= 3 && int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) ? p : 0;
+                return patch >= 4;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Java 48-bit LCG 标准 <c>Random.next(bits)</c> 实现。</summary>
@@ -748,22 +817,21 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
         }, EclJson.Default);
     }
 
-    private static BiomeDef SampleBiome(long seed, string dimension, int chunkX, int chunkZ)
+    private static BiomeDef SampleBiome(long seed, string dimension, int chunkX, int chunkZ, string version = "1.21.4")
     {
-        var h1 = Mix64(unchecked(seed ^ (chunkX * (long)0x9E3779B97F4A7C15UL) ^ (chunkZ * (long)0xBF58476D1CE4E5B9UL)));
-        var h2 = Mix64(unchecked(h1 ^ (long)0x94D049BB133111EBUL));
-        var temp = ((h1 & 0xFFFF) / 65535.0) * 2.0 - 1.0;
-        var humidity = ((h2 & 0xFFFF) / 65535.0) * 2.0 - 1.0;
-        var continent = (((h1 >> 16) & 0xFFFF) / 65535.0) * 2.0 - 1.0;
+        // 平滑双倍频二维值噪声，避免逐区块独立哈希导致相邻区块杂乱跳变。
+        var temp = SampleFractalNoise(seed ^ 0x1A2B3C4DL, chunkX / 16.0, chunkZ / 16.0);
+        var humidity = SampleFractalNoise(seed ^ 0x5E6F7A8BL, chunkX / 16.0, chunkZ / 16.0);
+        var continent = SampleFractalNoise(seed ^ 0x9C0D1E2FL, chunkX / 24.0, chunkZ / 24.0);
 
         if (dimension == "the_nether")
         {
             return temp switch
             {
-                < -0.45 => new("minecraft:soul_sand_valley", "灵魂沙峡谷", "#4B5563"),
-                < -0.1 => new("minecraft:basalt_deltas", "玄武岩三角洲", "#6B7280"),
-                < 0.35 => new("minecraft:nether_wastes", "下界荒地", "#991B1B"),
-                < 0.7 => new("minecraft:crimson_forest", "绯红森林", "#DC2626"),
+                < -0.35 => new("minecraft:soul_sand_valley", "灵魂沙峡谷", "#4B5563"),
+                < -0.05 => new("minecraft:basalt_deltas", "玄武岩三角洲", "#6B7280"),
+                < 0.25 => new("minecraft:nether_wastes", "下界荒地", "#991B1B"),
+                < 0.5 => new("minecraft:crimson_forest", "绯红森林", "#DC2626"),
                 _ => new("minecraft:warped_forest", "诡异森林", "#0D9488"),
             };
         }
@@ -772,39 +840,76 @@ public sealed class WorldGenerationAnalysisModule : IAdditionModule, IAdditionMo
         {
             return continent switch
             {
-                < -0.3 => new("minecraft:end_barrens", "末地荒地", "#6D28D9"),
-                < 0.25 => new("minecraft:end_midlands", "末地内陆", "#8B5CF6"),
+                < -0.25 => new("minecraft:end_barrens", "末地荒地", "#6D28D9"),
+                < 0.2 => new("minecraft:end_midlands", "末地内陆", "#8B5CF6"),
                 _ => new("minecraft:end_highlands", "末地高地", "#C4B5FD"),
             };
         }
 
-        if (continent < -0.45)
+        if (continent < -0.32)
         {
-            return temp < -0.25
+            return temp < -0.2
                 ? new("minecraft:frozen_ocean", "冻洋", "#38BDF8")
                 : new("minecraft:ocean", "海洋", "#0284C7");
         }
 
-        if (temp < -0.45)
+        if (temp < -0.32)
         {
-            return humidity > 0.1
+            return humidity > 0.08
                 ? new("minecraft:snowy_taiga", "积雪针叶林", "#BAE6FD")
                 : new("minecraft:snowy_plains", "积雪平原", "#E0F2FE");
         }
 
-        if (temp > 0.5)
+        if (temp > 0.35)
         {
-            return humidity < -0.1
+            return humidity < -0.05
                 ? new("minecraft:desert", "沙漠", "#EAB308")
                 : new("minecraft:jungle", "丛林", "#15803D");
         }
 
+        if (SupportsPaleGarden(version) && temp is >= -0.15 and <= 0.12 && humidity > 0.42 && continent > 0.15)
+        {
+            return new("minecraft:pale_garden", "苍白之园", "#94A3B8");
+        }
+
         return humidity switch
         {
-            < -0.25 => new("minecraft:plains", "平原", "#84CC16"),
-            < 0.25 => new("minecraft:forest", "森林", "#22C55E"),
+            < -0.2 => new("minecraft:plains", "平原", "#84CC16"),
+            < 0.2 => new("minecraft:forest", "森林", "#22C55E"),
             _ => new("minecraft:taiga", "针叶林", "#166534"),
         };
+    }
+
+    private static double SampleFractalNoise(long seed, double x, double z)
+    {
+        var n1 = SampleValueNoise2D(seed, x, z);
+        var n2 = SampleValueNoise2D(seed ^ 0x3C6EF372FE94F82AL, x * 2.0, z * 2.0);
+        return (n1 * 0.72) + (n2 * 0.28);
+    }
+
+    private static double SampleValueNoise2D(long seed, double x, double z)
+    {
+        var ix = (int)Math.Floor(x);
+        var iz = (int)Math.Floor(z);
+        var fx = x - ix;
+        var fz = z - iz;
+        var u = fx * fx * (3.0 - (2.0 * fx));
+        var v = fz * fz * (3.0 - (2.0 * fz));
+
+        var v00 = HashCorner(seed, ix, iz);
+        var v10 = HashCorner(seed, ix + 1, iz);
+        var v01 = HashCorner(seed, ix, iz + 1);
+        var v11 = HashCorner(seed, ix + 1, iz + 1);
+
+        var nx0 = v00 + ((v10 - v00) * u);
+        var nx1 = v01 + ((v11 - v01) * u);
+        return nx0 + ((nx1 - nx0) * v);
+    }
+
+    private static double HashCorner(long seed, int x, int z)
+    {
+        var h = Mix64(unchecked(seed ^ (x * (long)0x9E3779B97F4A7C15UL) ^ (z * (long)0xBF58476D1CE4E5B9UL)));
+        return ((h & 0xFFFF) / 32767.5) - 1.0;
     }
 
     private static long Mix64(long z)

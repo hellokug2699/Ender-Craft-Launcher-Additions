@@ -145,7 +145,7 @@ public sealed class MapArtStudioModule : IAdditionModule, IAdditionModuleCommand
 
             sourceLabel = req.IsScreenshot ? "screenshot-import" : "image-import";
             evidenceNote = req.IsScreenshot
-                ? "截图来源受资源包、光影、显示环境与压缩影响，置信度低于原生 map.dat 数据（ADR 0064 §4）。"
+                ? "截图来源受资源包、光影、显示环境与压缩影响，置信度低于原生 map.dat 数据。"
                 : "普通图片导入经缩放与颜色映射生成地图画方案。";
         }
         else
@@ -186,7 +186,7 @@ public sealed class MapArtStudioModule : IAdditionModule, IAdditionModuleCommand
             (rawRgb, srcW, srcH) = DecodeSupportedImageToRgb(fileBytes);
             sourceLabel = req.IsScreenshot ? "screenshot-import" : "image-import";
             evidenceNote = req.IsScreenshot
-                ? "截图来源受材质包/光影/压缩偏差影响，不等于原生地图数据（ADR 0064 §4）。"
+                ? "截图来源受材质包、光影或压缩影响，与原生地图数据存在偏差。"
                 : "已读取本地图像并映射至统一地图画布。";
         }
 
@@ -284,7 +284,7 @@ public sealed class MapArtStudioModule : IAdditionModule, IAdditionModuleCommand
             ["dimension"] = dimension,
             ["transparentPixels"] = transparentCount,
             ["unknownColorPixels"] = unknownCount,
-            ["stitchingNotice"] = "单张原生地图保持独立，不凭文件名自动断言与其他地图的拼接相邻关系（ADR 0064 §2）。",
+            ["stitchingNotice"] = "单张原生地图保持独立，如需多图拼接请显式指定行列布局。",
         };
 
         _activeCanvas = new MapArtCanvasState(
@@ -561,7 +561,7 @@ public sealed class MapArtStudioModule : IAdditionModule, IAdditionModuleCommand
         {
             compositionMode = "A+D",
             targetAddition = "ecl.schematic-preview",
-            optionalDependencyNotice = "三维结构预览属于 ADR 0060 可选组合（A+D），未安装 Schematic Preview 不影响本扩展独立使用。",
+            optionalDependencyNotice = "三维结构预览需配合 Schematic Preview 扩展使用，未安装时仍可独立完成二维地图画规划。",
             canvasName = canvas.Name,
             mapGrid = $"{canvas.MapColumns}x{canvas.MapRows}",
             zoomLevel = canvas.ZoomLevel,
@@ -766,7 +766,13 @@ public sealed class MapArtStudioModule : IAdditionModule, IAdditionModuleCommand
             return (rgb, width, height);
         }
 
-        throw new InvalidOperationException("map_art.image_format_unsupported: 当前纯托管解码器支持 24/32 位 BMP、P6 PPM 与直接 RGB 载荷。");
+        // PNG（纯托管零依赖解码器）
+        if (MiniPngDecoder.IsPng(bytes))
+        {
+            return MiniPngDecoder.DecodeRgb(bytes);
+        }
+
+        throw new InvalidOperationException("map_art.image_format_unsupported: 当前解码器支持 PNG、24/32 位 BMP、P6 PPM 与直接 RGB 载荷。");
     }
 
     private static int ReadAsciiInt(byte[] bytes, ref int index)

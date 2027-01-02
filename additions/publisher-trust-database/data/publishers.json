@@ -13,7 +13,7 @@
       "verificationBasis": "Official Minecraft metadata and asset distribution endpoints.",
       "revocationReason": null,
       "falsePositiveNote": null,
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "publisherId": "fabricmc",
@@ -27,7 +27,7 @@
       "verificationBasis": "Official Fabric Loader and Fabric API Maven/Meta endpoints.",
       "revocationReason": null,
       "falsePositiveNote": null,
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "publisherId": "neoforged",
@@ -40,7 +40,49 @@
       "verificationBasis": "Official NeoForge Maven repository.",
       "revocationReason": null,
       "falsePositiveNote": null,
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "publisherId": "minecraftforge",
+      "displayName": "MinecraftForge",
+      "aliases": ["forge", "fml"],
+      "officialOrigins": [
+        "https://maven.minecraftforge.net",
+        "https://files.minecraftforge.net"
+      ],
+      "status": "VerifiedReference",
+      "verificationBasis": "Official MinecraftForge Maven and installer endpoints.",
+      "revocationReason": null,
+      "falsePositiveNote": null,
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "publisherId": "quiltmc",
+      "displayName": "QuiltMC",
+      "aliases": ["quilt", "quilt-loader"],
+      "officialOrigins": [
+        "https://meta.quiltmc.org",
+        "https://maven.quiltmc.org"
+      ],
+      "status": "VerifiedReference",
+      "verificationBasis": "Official QuiltMC Meta and Maven repositories.",
+      "revocationReason": null,
+      "falsePositiveNote": null,
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "publisherId": "cleanroommc",
+      "displayName": "CleanroomMC",
+      "aliases": ["cleanroom"],
+      "officialOrigins": [
+        "https://repo.cleanroommc.com",
+        "https://github.com/CleanroomMC"
+      ],
+      "status": "CommunityReviewed",
+      "verificationBasis": "Official CleanroomMC Maven repository and GitHub organization for modern Java 1.12.2.",
+      "revocationReason": null,
+      "falsePositiveNote": null,
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "publisherId": "modrinth",
@@ -54,19 +96,23 @@
       "status": "VerifiedReference",
       "verificationBasis": "Official Modrinth API and artifact CDN.",
       "revocationReason": null,
-      "falsePositiveNote": "单个平台项目仍需按模组内容单独执行静态与安全扫描。",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "falsePositiveNote": "单个平台项目仍需按模组内容单独检查哈希与来源。",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
-      "publisherId": "example-revoked-mirror",
-      "displayName": "Unverified Repack Mirror (Example Revoked Entry)",
-      "aliases": ["repack-mirror-sample"],
-      "officialOrigins": [],
-      "status": "Revoked",
-      "verificationBasis": "Baseline revocation test fixture demonstrating revoked publisher handling.",
-      "revocationReason": "存在二次打包且缺失上游哈希核验的已知风险示例条目。",
-      "falsePositiveNote": null,
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "publisherId": "curseforge",
+      "displayName": "CurseForge (Overwolf)",
+      "aliases": ["cf", "curse"],
+      "officialOrigins": [
+        "https://api.curseforge.com",
+        "https://www.curseforge.com",
+        "https://edge.forgecdn.net"
+      ],
+      "status": "CommunityReviewed",
+      "verificationBasis": "Official CurseForge API, web catalog, and ForgeCDN artifact endpoints.",
+      "revocationReason": null,
+      "falsePositiveNote": "下载文件时建议校验服务端返回的 SHA-1/SHA-512 或指纹。",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     }
   ]
 }

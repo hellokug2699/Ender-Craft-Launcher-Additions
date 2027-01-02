@@ -261,7 +261,7 @@ public sealed partial class WorldRegionSelectorModule : IAdditionModule, IAdditi
                     0,
                     "legacy-mcr",
                     []));
-                warnings.Add($"region.legacy_mcr: {entry.Name} 为旧 McRegion (.mcr) 格式，仅保留占位。");
+                warnings.Add($"region.legacy_mcr: {entry.Name} 为旧 McRegion (.mcr) 格式，暂不支持解析区块。");
                 continue;
             }
 
@@ -343,7 +343,7 @@ public sealed partial class WorldRegionSelectorModule : IAdditionModule, IAdditi
             instanceId = request.InstanceId,
             worldId = request.WorldId,
             dimensionKey = request.DimensionKey,
-            readOnlyNotice = "只读首批：本扩展不修改任何世界或 Region 文件。",
+            readOnlyNotice = "当前为只读浏览模式。",
             scanStatus = listing.Truncated ? "Truncated" : "Complete",
             dimensionFingerprint = combinedFingerprint,
             regions,
@@ -438,7 +438,7 @@ public sealed partial class WorldRegionSelectorModule : IAdditionModule, IAdditi
                 {
                     type = "text",
                     id = "readonly-banner",
-                    text = "只读首批：预览基于 Region 文件头存在性与完整性摘要着色（绿色=存在区块密度，红色=头损坏，橙色=旧 .mcr 格式），不修改世界文件。",
+                    text = "预览基于 Region 文件头完整性着色（绿色=区块密度，红色=文件头异常，橙色=旧 .mcr 格式）。",
                 },
                 new
                 {

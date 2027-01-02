@@ -119,7 +119,7 @@ public sealed class VanillaToolkitModule : IAdditionModule, IAdditionModuleComma
                             new
                             {
                                 type = "section",
-                                title = "可用离线工具（ADR 0040）",
+                                title = "可用离线工具",
                                 children = new object[]
                                 {
                                     new

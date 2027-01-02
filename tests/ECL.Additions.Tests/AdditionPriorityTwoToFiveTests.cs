@@ -94,8 +94,8 @@ public sealed class AdditionPriorityTwoToFiveTests
         var loaded = await VanillaDataPackLoader.LoadAsync(packDirectory);
         Assert.True(loaded.IsSuccess, loaded.Error?.ToString());
         Assert.Equal("1.0.0", loaded.Value!.Manifest.DataVersion);
-        Assert.Equal(["1.20.1"], loaded.Value.Manifest.MinecraftVersions);
-        Assert.Equal(30, loaded.Value.Registry.Count);
+        Assert.Equal(["1.20.1", "1.21.4"], loaded.Value.Manifest.MinecraftVersions);
+        Assert.Equal(110, loaded.Value.Registry.Count);
 
         // 同一份仓库数据经 Data Addition 打包、安装、逐文件哈希复核后再交给 Vanilla Toolkit 加载。
         using var fixture = new ModuleAdditionFixture();
@@ -118,15 +118,21 @@ public sealed class AdditionPriorityTwoToFiveTests
         Assert.True(manifestRead.IsSuccess, manifestRead.Error?.ToString());
         var extracted = Path.Combine(fixture.Root, "extracted-pack");
         Directory.CreateDirectory(Path.Combine(extracted, "registry", "1.20.1"));
+        Directory.CreateDirectory(Path.Combine(extracted, "registry", "1.21.4"));
         await File.WriteAllBytesAsync(Path.Combine(extracted, "manifest.json"), manifestRead.Value!);
         var registryRead = await store.ReadFileAsync(
             AdditionId.Parse("ecl.vanilla-toolkit-data"),
             "data/registry/1.20.1/registry.json");
         Assert.True(registryRead.IsSuccess, registryRead.Error?.ToString());
         await File.WriteAllBytesAsync(Path.Combine(extracted, "registry", "1.20.1", "registry.json"), registryRead.Value!);
+        var registry1214Read = await store.ReadFileAsync(
+            AdditionId.Parse("ecl.vanilla-toolkit-data"),
+            "data/registry/1.21.4/registry.json");
+        Assert.True(registry1214Read.IsSuccess, registry1214Read.Error?.ToString());
+        await File.WriteAllBytesAsync(Path.Combine(extracted, "registry", "1.21.4", "registry.json"), registry1214Read.Value!);
         var fromInstalledPackage = await VanillaDataPackLoader.LoadAsync(extracted);
         Assert.True(fromInstalledPackage.IsSuccess, fromInstalledPackage.Error?.ToString());
-        Assert.Equal(30, fromInstalledPackage.Value!.Registry.Count);
+        Assert.Equal(110, fromInstalledPackage.Value!.Registry.Count);
 
         var query = new RegistryQueryService(fromInstalledPackage.Value, "1.20.1");
         var diamond = query.Query("钻石", preferredLanguage: "zh-CN");
@@ -139,10 +145,10 @@ public sealed class AdditionPriorityTwoToFiveTests
 
         var blocks = query.Query("minecraft:", kind: "block", limit: 100);
         Assert.True(blocks.IsSuccess);
-        Assert.Equal(10, blocks.Value!.Results.Count);
+        Assert.Equal(42, blocks.Value!.Results.Count);
         Assert.All(blocks.Value.Results, item => Assert.Equal(VanillaDataQuality.Verified, item.Quality));
 
-        var otherVersion = new RegistryQueryService(loaded.Value, "1.21.1").Query("stone");
+        var otherVersion = new RegistryQueryService(loaded.Value, "1.12.2").Query("stone");
         Assert.Equal("toolkit.version_unsupported", otherVersion.Error?.Code);
     }
 
@@ -155,9 +161,9 @@ public sealed class AdditionPriorityTwoToFiveTests
         var loaded = KnowledgeBaseLoader.LoadFile(path);
         Assert.True(loaded.IsSuccess, loaded.Error?.ToString());
         var knowledge = loaded.Value!;
-        Assert.Equal("1.0.0", knowledge.KnowledgeVersion);
-        Assert.Equal(7, knowledge.Rules.Count);
-        Assert.Equal(7, knowledge.EnabledRuleCount);
+        Assert.Equal("1.1.0", knowledge.KnowledgeVersion);
+        Assert.Equal(15, knowledge.Rules.Count);
+        Assert.Equal(15, knowledge.EnabledRuleCount);
         Assert.Empty(knowledge.Warnings);
 
         var log = string.Join('\n',
@@ -176,7 +182,7 @@ public sealed class AdditionPriorityTwoToFiveTests
         });
 
         var finding = Assert.Single(report.Findings, item => item.RuleId == "jvm.out-of-memory");
-        Assert.Equal("1.0.0", finding.KnowledgeVersion);
+        Assert.Equal("1.1.0", finding.KnowledgeVersion);
         Assert.Equal(DiagnosticSeverity.Critical, finding.Severity);
         Assert.Equal(DiagnosticConfidence.DirectEvidence, finding.Confidence);
         Assert.NotEmpty(finding.Evidence);
@@ -185,7 +191,7 @@ public sealed class AdditionPriorityTwoToFiveTests
         Assert.Contains("ecl-diagnostics-baseline", finding.SourceIds);
         Assert.Contains("内存", finding.Explanation);
         Assert.NotEmpty(finding.Hypotheses);
-        Assert.Equal("1.0.0", report.KnowledgeBase!.KnowledgeVersion);
+        Assert.Equal("1.1.0", report.KnowledgeBase!.KnowledgeVersion);
     }
 
     [Fact]
@@ -222,8 +228,8 @@ public sealed class AdditionPriorityTwoToFiveTests
 
         var inspected = await runtime.ExecuteAsync(AdditionId.Parse("ecl.diagnostic-engine"), "inspect-knowledge", knowledgeJson);
         Assert.True(inspected.IsSuccess, inspected.Error?.ToString());
-        Assert.Contains("\"knowledgeVersion\":\"1.0.0\"", inspected.Value);
-        Assert.Contains("\"enabledRuleCount\":7", inspected.Value);
+        Assert.Contains("\"knowledgeVersion\":\"1.1.0\"", inspected.Value);
+        Assert.Contains("\"enabledRuleCount\":15", inspected.Value);
 
         var inlineRequest = JsonSerializer.Serialize(new
         {
@@ -238,7 +244,7 @@ public sealed class AdditionPriorityTwoToFiveTests
         var inline = await runtime.ExecuteAsync(AdditionId.Parse("ecl.diagnostic-engine"), "analyze", inlineRequest);
         Assert.True(inline.IsSuccess, inline.Error?.ToString());
         Assert.Contains("\"ruleId\":\"java.unsupported-class-version\"", inline.Value);
-        Assert.Contains("\"knowledgeVersion\":\"1.0.0\"", inline.Value);
+        Assert.Contains("\"knowledgeVersion\":\"1.1.0\"", inline.Value);
 
         var readRequest = JsonSerializer.Serialize(new
         {
@@ -327,7 +333,7 @@ public sealed class AdditionPriorityTwoToFiveTests
         var analyzed = await runtime.ExecuteAsync(id, "analyze", request);
         Assert.True(analyzed.IsSuccess, analyzed.Error?.ToString());
         Assert.Contains("\"ruleId\":\"jvm.out-of-memory\"", analyzed.Value);
-        Assert.Contains("\"knowledgeVersion\":\"1.0.0\"", analyzed.Value);
+        Assert.Contains("\"knowledgeVersion\":\"1.1.0\"", analyzed.Value);
 
         // 撤销数据读取能力：模块不绕过宿主，分析仍完成但明确说明未加载知识库。
         Assert.True(fixture.Manager.RevokeCapability(record, AdditionCapabilityCatalog.AdditionsDataRead).IsSuccess);

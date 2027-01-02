@@ -1,515 +1,2095 @@
 {
-  "schemaVersion": 1,
-  "entries": [
-    {
-      "id": "minecraft:stone",
-      "kind": "block",
-      "names": {
-        "zh-CN": "石头",
-        "en-US": "Stone"
-      },
-      "aliases": [
-        "stone",
-        "石头"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:dirt",
-      "kind": "block",
-      "names": {
-        "zh-CN": "泥土",
-        "en-US": "Dirt"
-      },
-      "aliases": [
-        "dirt",
-        "泥土"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:grass_block",
-      "kind": "block",
-      "names": {
-        "zh-CN": "草方块",
-        "en-US": "Grass Block"
-      },
-      "aliases": [
-        "grass_block",
-        "草方块"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:cobblestone",
-      "kind": "block",
-      "names": {
-        "zh-CN": "圆石",
-        "en-US": "Cobblestone"
-      },
-      "aliases": [
-        "cobblestone",
-        "圆石"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:oak_log",
-      "kind": "block",
-      "names": {
-        "zh-CN": "橡木原木",
-        "en-US": "Oak Log"
-      },
-      "aliases": [
-        "oak_log",
-        "橡木原木"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:diamond_ore",
-      "kind": "block",
-      "names": {
-        "zh-CN": "钻石矿石",
-        "en-US": "Diamond Ore"
-      },
-      "aliases": [
-        "diamond_ore",
-        "钻石矿石"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:deepslate",
-      "kind": "block",
-      "names": {
-        "zh-CN": "深板岩",
-        "en-US": "Deepslate"
-      },
-      "aliases": [
-        "deepslate",
-        "深板岩"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:bedrock",
-      "kind": "block",
-      "names": {
-        "zh-CN": "基岩",
-        "en-US": "Bedrock"
-      },
-      "aliases": [
-        "bedrock",
-        "基岩"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:torch",
-      "kind": "block",
-      "names": {
-        "zh-CN": "火把",
-        "en-US": "Torch"
-      },
-      "aliases": [
-        "torch",
-        "火把"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:crafting_table",
-      "kind": "block",
-      "names": {
-        "zh-CN": "工作台",
-        "en-US": "Crafting Table"
-      },
-      "aliases": [
-        "crafting_table",
-        "工作台"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:diamond",
-      "kind": "item",
-      "names": {
-        "zh-CN": "钻石",
-        "en-US": "Diamond"
-      },
-      "aliases": [
-        "diamond",
-        "钻石"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:iron_ingot",
-      "kind": "item",
-      "names": {
-        "zh-CN": "铁锭",
-        "en-US": "Iron Ingot"
-      },
-      "aliases": [
-        "iron_ingot",
-        "铁锭"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:golden_apple",
-      "kind": "item",
-      "names": {
-        "zh-CN": "金苹果",
-        "en-US": "Golden Apple"
-      },
-      "aliases": [
-        "golden_apple",
-        "金苹果"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:stick",
-      "kind": "item",
-      "names": {
-        "zh-CN": "木棍",
-        "en-US": "Stick"
-      },
-      "aliases": [
-        "stick",
-        "木棍"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:ender_pearl",
-      "kind": "item",
-      "names": {
-        "zh-CN": "末影珍珠",
-        "en-US": "Ender Pearl"
-      },
-      "aliases": [
-        "ender_pearl",
-        "末影珍珠"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:emerald",
-      "kind": "item",
-      "names": {
-        "zh-CN": "绿宝石",
-        "en-US": "Emerald"
-      },
-      "aliases": [
-        "emerald",
-        "绿宝石"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:bread",
-      "kind": "item",
-      "names": {
-        "zh-CN": "面包",
-        "en-US": "Bread"
-      },
-      "aliases": [
-        "bread",
-        "面包"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:diamond_sword",
-      "kind": "item",
-      "names": {
-        "zh-CN": "钻石剑",
-        "en-US": "Diamond Sword"
-      },
-      "aliases": [
-        "diamond_sword",
-        "钻石剑"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:plains",
-      "kind": "biome",
-      "names": {
-        "zh-CN": "平原",
-        "en-US": "Plains"
-      },
-      "aliases": [
-        "plains",
-        "平原"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:forest",
-      "kind": "biome",
-      "names": {
-        "zh-CN": "森林",
-        "en-US": "Forest"
-      },
-      "aliases": [
-        "forest",
-        "森林"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:desert",
-      "kind": "biome",
-      "names": {
-        "zh-CN": "沙漠",
-        "en-US": "Desert"
-      },
-      "aliases": [
-        "desert",
-        "沙漠"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:ocean",
-      "kind": "biome",
-      "names": {
-        "zh-CN": "海洋",
-        "en-US": "Ocean"
-      },
-      "aliases": [
-        "ocean",
-        "海洋"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:taiga",
-      "kind": "biome",
-      "names": {
-        "zh-CN": "针叶林",
-        "en-US": "Taiga"
-      },
-      "aliases": [
-        "taiga",
-        "针叶林"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:swamp",
-      "kind": "biome",
-      "names": {
-        "zh-CN": "沼泽",
-        "en-US": "Swamp"
-      },
-      "aliases": [
-        "swamp",
-        "沼泽"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:zombie",
-      "kind": "entity",
-      "names": {
-        "zh-CN": "僵尸",
-        "en-US": "Zombie"
-      },
-      "aliases": [
-        "zombie",
-        "僵尸"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:creeper",
-      "kind": "entity",
-      "names": {
-        "zh-CN": "苦力怕",
-        "en-US": "Creeper"
-      },
-      "aliases": [
-        "creeper",
-        "苦力怕"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:skeleton",
-      "kind": "entity",
-      "names": {
-        "zh-CN": "骷髅",
-        "en-US": "Skeleton"
-      },
-      "aliases": [
-        "skeleton",
-        "骷髅"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:ender_dragon",
-      "kind": "entity",
-      "names": {
-        "zh-CN": "末影龙",
-        "en-US": "Ender Dragon"
-      },
-      "aliases": [
-        "ender_dragon",
-        "末影龙"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:villager",
-      "kind": "entity",
-      "names": {
-        "zh-CN": "村民",
-        "en-US": "Villager"
-      },
-      "aliases": [
-        "villager",
-        "村民"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    },
-    {
-      "id": "minecraft:pig",
-      "kind": "entity",
-      "names": {
-        "zh-CN": "猪",
-        "en-US": "Pig"
-      },
-      "aliases": [
-        "pig",
-        "猪"
-      ],
-      "introduced": null,
-      "removed": null,
-      "versions": [],
-      "quality": "verified",
-      "sourceId": "official-registry-1.20.1"
-    }
-  ]
+    "schemaVersion":  1,
+    "entries":  [
+                    {
+                        "id":  "minecraft:stone",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "石头",
+                                      "en-US":  "Stone"
+                                  },
+                        "aliases":  [
+                                        "stone",
+                                        "石头"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:granite",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "花岗岩",
+                                      "en-US":  "Granite"
+                                  },
+                        "aliases":  [
+                                        "granite",
+                                        "花岗岩"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:diorite",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "闪长岩",
+                                      "en-US":  "Diorite"
+                                  },
+                        "aliases":  [
+                                        "diorite",
+                                        "闪长岩"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:andesite",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "安山岩",
+                                      "en-US":  "Andesite"
+                                  },
+                        "aliases":  [
+                                        "andesite",
+                                        "安山岩"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:dirt",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "泥土",
+                                      "en-US":  "Dirt"
+                                  },
+                        "aliases":  [
+                                        "dirt",
+                                        "泥土"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:grass_block",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "草方块",
+                                      "en-US":  "Grass Block"
+                                  },
+                        "aliases":  [
+                                        "grass_block",
+                                        "草方块"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:cobblestone",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "圆石",
+                                      "en-US":  "Cobblestone"
+                                  },
+                        "aliases":  [
+                                        "cobblestone",
+                                        "圆石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:sand",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "沙子",
+                                      "en-US":  "Sand"
+                                  },
+                        "aliases":  [
+                                        "sand",
+                                        "沙子"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:gravel",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "沙砾",
+                                      "en-US":  "Gravel"
+                                  },
+                        "aliases":  [
+                                        "gravel",
+                                        "沙砾"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:oak_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "橡木原木",
+                                      "en-US":  "Oak Log"
+                                  },
+                        "aliases":  [
+                                        "oak_log",
+                                        "橡木原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:spruce_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "云杉原木",
+                                      "en-US":  "Spruce Log"
+                                  },
+                        "aliases":  [
+                                        "spruce_log",
+                                        "云杉原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:birch_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "白桦原木",
+                                      "en-US":  "Birch Log"
+                                  },
+                        "aliases":  [
+                                        "birch_log",
+                                        "白桦原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:jungle_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "丛林原木",
+                                      "en-US":  "Jungle Log"
+                                  },
+                        "aliases":  [
+                                        "jungle_log",
+                                        "丛林原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:acacia_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "金合欢原木",
+                                      "en-US":  "Acacia Log"
+                                  },
+                        "aliases":  [
+                                        "acacia_log",
+                                        "金合欢原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:dark_oak_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "深色橡木原木",
+                                      "en-US":  "Dark Oak Log"
+                                  },
+                        "aliases":  [
+                                        "dark_oak_log",
+                                        "深色橡木原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:cherry_log",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "樱花原木",
+                                      "en-US":  "Cherry Log"
+                                  },
+                        "aliases":  [
+                                        "cherry_log",
+                                        "樱花原木"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:glass",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "玻璃",
+                                      "en-US":  "Glass"
+                                  },
+                        "aliases":  [
+                                        "glass",
+                                        "玻璃"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:obsidian",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "黑曜石",
+                                      "en-US":  "Obsidian"
+                                  },
+                        "aliases":  [
+                                        "obsidian",
+                                        "黑曜石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:crying_obsidian",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "哭泣的黑曜石",
+                                      "en-US":  "Crying Obsidian"
+                                  },
+                        "aliases":  [
+                                        "crying_obsidian",
+                                        "哭泣的黑曜石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:coal_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "煤矿石",
+                                      "en-US":  "Coal Ore"
+                                  },
+                        "aliases":  [
+                                        "coal_ore",
+                                        "煤矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:iron_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "铁矿石",
+                                      "en-US":  "Iron Ore"
+                                  },
+                        "aliases":  [
+                                        "iron_ore",
+                                        "铁矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:copper_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "铜矿石",
+                                      "en-US":  "Copper Ore"
+                                  },
+                        "aliases":  [
+                                        "copper_ore",
+                                        "铜矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:gold_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "金矿石",
+                                      "en-US":  "Gold Ore"
+                                  },
+                        "aliases":  [
+                                        "gold_ore",
+                                        "金矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:redstone_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "红石矿石",
+                                      "en-US":  "Redstone Ore"
+                                  },
+                        "aliases":  [
+                                        "redstone_ore",
+                                        "红石矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:lapis_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "青金石矿石",
+                                      "en-US":  "Lapis Lazuli Ore"
+                                  },
+                        "aliases":  [
+                                        "lapis_ore",
+                                        "青金石矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:diamond_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "钻石矿石",
+                                      "en-US":  "Diamond Ore"
+                                  },
+                        "aliases":  [
+                                        "diamond_ore",
+                                        "钻石矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:deepslate_diamond_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "深层钻石矿石",
+                                      "en-US":  "Deepslate Diamond Ore"
+                                  },
+                        "aliases":  [
+                                        "deepslate_diamond_ore",
+                                        "深层钻石矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:emerald_ore",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "绿宝石矿石",
+                                      "en-US":  "Emerald Ore"
+                                  },
+                        "aliases":  [
+                                        "emerald_ore",
+                                        "绿宝石矿石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ancient_debris",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "远古残骸",
+                                      "en-US":  "Ancient Debris"
+                                  },
+                        "aliases":  [
+                                        "ancient_debris",
+                                        "远古残骸"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:deepslate",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "深板岩",
+                                      "en-US":  "Deepslate"
+                                  },
+                        "aliases":  [
+                                        "deepslate",
+                                        "深板岩"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:bedrock",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "基岩",
+                                      "en-US":  "Bedrock"
+                                  },
+                        "aliases":  [
+                                        "bedrock",
+                                        "基岩"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:torch",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "火把",
+                                      "en-US":  "Torch"
+                                  },
+                        "aliases":  [
+                                        "torch",
+                                        "火把"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:crafting_table",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "工作台",
+                                      "en-US":  "Crafting Table"
+                                  },
+                        "aliases":  [
+                                        "crafting_table",
+                                        "工作台"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:furnace",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "熔炉",
+                                      "en-US":  "Furnace"
+                                  },
+                        "aliases":  [
+                                        "furnace",
+                                        "熔炉"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:enchanting_table",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "附魔台",
+                                      "en-US":  "Enchanting Table"
+                                  },
+                        "aliases":  [
+                                        "enchanting_table",
+                                        "附魔台"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:anvil",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "铁砧",
+                                      "en-US":  "Anvil"
+                                  },
+                        "aliases":  [
+                                        "anvil",
+                                        "铁砧"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:beacon",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "信标",
+                                      "en-US":  "Beacon"
+                                  },
+                        "aliases":  [
+                                        "beacon",
+                                        "信标"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:chest",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "箱子",
+                                      "en-US":  "Chest"
+                                  },
+                        "aliases":  [
+                                        "chest",
+                                        "箱子"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ender_chest",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "末影箱",
+                                      "en-US":  "Ender Chest"
+                                  },
+                        "aliases":  [
+                                        "ender_chest",
+                                        "末影箱"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:hopper",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "漏斗",
+                                      "en-US":  "Hopper"
+                                  },
+                        "aliases":  [
+                                        "hopper",
+                                        "漏斗"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:piston",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "活塞",
+                                      "en-US":  "Piston"
+                                  },
+                        "aliases":  [
+                                        "piston",
+                                        "活塞"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:observer",
+                        "kind":  "block",
+                        "names":  {
+                                      "zh-CN":  "侦测器",
+                                      "en-US":  "Observer"
+                                  },
+                        "aliases":  [
+                                        "observer",
+                                        "侦测器"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:diamond",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "钻石",
+                                      "en-US":  "Diamond"
+                                  },
+                        "aliases":  [
+                                        "diamond",
+                                        "钻石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:coal",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "煤炭",
+                                      "en-US":  "Coal"
+                                  },
+                        "aliases":  [
+                                        "coal",
+                                        "煤炭"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:raw_iron",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "粗铁",
+                                      "en-US":  "Raw Iron"
+                                  },
+                        "aliases":  [
+                                        "raw_iron",
+                                        "粗铁"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:iron_ingot",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "铁锭",
+                                      "en-US":  "Iron Ingot"
+                                  },
+                        "aliases":  [
+                                        "iron_ingot",
+                                        "铁锭"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:copper_ingot",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "铜锭",
+                                      "en-US":  "Copper Ingot"
+                                  },
+                        "aliases":  [
+                                        "copper_ingot",
+                                        "铜锭"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:gold_ingot",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "金锭",
+                                      "en-US":  "Gold Ingot"
+                                  },
+                        "aliases":  [
+                                        "gold_ingot",
+                                        "金锭"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:netherite_scrap",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "下界合金碎片",
+                                      "en-US":  "Netherite Scrap"
+                                  },
+                        "aliases":  [
+                                        "netherite_scrap",
+                                        "下界合金碎片"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:netherite_ingot",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "下界合金锭",
+                                      "en-US":  "Netherite Ingot"
+                                  },
+                        "aliases":  [
+                                        "netherite_ingot",
+                                        "下界合金锭"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:redstone",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "红石粉",
+                                      "en-US":  "Redstone Dust"
+                                  },
+                        "aliases":  [
+                                        "redstone",
+                                        "红石粉"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:lapis_lazuli",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "青金石",
+                                      "en-US":  "Lapis Lazuli"
+                                  },
+                        "aliases":  [
+                                        "lapis_lazuli",
+                                        "青金石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:emerald",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "绿宝石",
+                                      "en-US":  "Emerald"
+                                  },
+                        "aliases":  [
+                                        "emerald",
+                                        "绿宝石"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:quartz",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "下界石英",
+                                      "en-US":  "Nether Quartz"
+                                  },
+                        "aliases":  [
+                                        "quartz",
+                                        "下界石英"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:amethyst_shard",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "紫水晶碎片",
+                                      "en-US":  "Amethyst Shard"
+                                  },
+                        "aliases":  [
+                                        "amethyst_shard",
+                                        "紫水晶碎片"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:golden_apple",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "金苹果",
+                                      "en-US":  "Golden Apple"
+                                  },
+                        "aliases":  [
+                                        "golden_apple",
+                                        "金苹果"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:stick",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "木棍",
+                                      "en-US":  "Stick"
+                                  },
+                        "aliases":  [
+                                        "stick",
+                                        "木棍"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:string",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "线",
+                                      "en-US":  "String"
+                                  },
+                        "aliases":  [
+                                        "string",
+                                        "线"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:leather",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "皮革",
+                                      "en-US":  "Leather"
+                                  },
+                        "aliases":  [
+                                        "leather",
+                                        "皮革"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:paper",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "纸",
+                                      "en-US":  "Paper"
+                                  },
+                        "aliases":  [
+                                        "paper",
+                                        "纸"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:book",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "书",
+                                      "en-US":  "Book"
+                                  },
+                        "aliases":  [
+                                        "book",
+                                        "书"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ender_pearl",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "末影珍珠",
+                                      "en-US":  "Ender Pearl"
+                                  },
+                        "aliases":  [
+                                        "ender_pearl",
+                                        "末影珍珠"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ender_eye",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "末影之眼",
+                                      "en-US":  "Eye of Ender"
+                                  },
+                        "aliases":  [
+                                        "ender_eye",
+                                        "末影之眼"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:blaze_rod",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "烈焰棒",
+                                      "en-US":  "Blaze Rod"
+                                  },
+                        "aliases":  [
+                                        "blaze_rod",
+                                        "烈焰棒"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ghast_tear",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "恶魂之泪",
+                                      "en-US":  "Ghast Tear"
+                                  },
+                        "aliases":  [
+                                        "ghast_tear",
+                                        "恶魂之泪"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:nether_star",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "下界之星",
+                                      "en-US":  "Nether Star"
+                                  },
+                        "aliases":  [
+                                        "nether_star",
+                                        "下界之星"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:bread",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "面包",
+                                      "en-US":  "Bread"
+                                  },
+                        "aliases":  [
+                                        "bread",
+                                        "面包"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:diamond_sword",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "钻石剑",
+                                      "en-US":  "Diamond Sword"
+                                  },
+                        "aliases":  [
+                                        "diamond_sword",
+                                        "钻石剑"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:diamond_pickaxe",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "钻石镐",
+                                      "en-US":  "Diamond Pickaxe"
+                                  },
+                        "aliases":  [
+                                        "diamond_pickaxe",
+                                        "钻石镐"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:netherite_pickaxe",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "下界合金镐",
+                                      "en-US":  "Netherite Pickaxe"
+                                  },
+                        "aliases":  [
+                                        "netherite_pickaxe",
+                                        "下界合金镐"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:elytra",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "鞘翅",
+                                      "en-US":  "Elytra"
+                                  },
+                        "aliases":  [
+                                        "elytra",
+                                        "鞘翅"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:totem_of_undying",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "不死图腾",
+                                      "en-US":  "Totem of Undying"
+                                  },
+                        "aliases":  [
+                                        "totem_of_undying",
+                                        "不死图腾"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:bucket",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "铁桶",
+                                      "en-US":  "Bucket"
+                                  },
+                        "aliases":  [
+                                        "bucket",
+                                        "铁桶"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:water_bucket",
+                        "kind":  "item",
+                        "names":  {
+                                      "zh-CN":  "水桶",
+                                      "en-US":  "Water Bucket"
+                                  },
+                        "aliases":  [
+                                        "water_bucket",
+                                        "水桶"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:plains",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "平原",
+                                      "en-US":  "Plains"
+                                  },
+                        "aliases":  [
+                                        "plains",
+                                        "平原"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:sunflower_plains",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "向日葵平原",
+                                      "en-US":  "Sunflower Plains"
+                                  },
+                        "aliases":  [
+                                        "sunflower_plains",
+                                        "向日葵平原"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:forest",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "森林",
+                                      "en-US":  "Forest"
+                                  },
+                        "aliases":  [
+                                        "forest",
+                                        "森林"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:birch_forest",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "白桦森林",
+                                      "en-US":  "Birch Forest"
+                                  },
+                        "aliases":  [
+                                        "birch_forest",
+                                        "白桦森林"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:dark_forest",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "黑森林",
+                                      "en-US":  "Dark Forest"
+                                  },
+                        "aliases":  [
+                                        "dark_forest",
+                                        "黑森林"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:cherry_grove",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "樱花树林",
+                                      "en-US":  "Cherry Grove"
+                                  },
+                        "aliases":  [
+                                        "cherry_grove",
+                                        "樱花树林"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:desert",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "沙漠",
+                                      "en-US":  "Desert"
+                                  },
+                        "aliases":  [
+                                        "desert",
+                                        "沙漠"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:savanna",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "热带草原",
+                                      "en-US":  "Savanna"
+                                  },
+                        "aliases":  [
+                                        "savanna",
+                                        "热带草原"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:jungle",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "丛林",
+                                      "en-US":  "Jungle"
+                                  },
+                        "aliases":  [
+                                        "jungle",
+                                        "丛林"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ocean",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "海洋",
+                                      "en-US":  "Ocean"
+                                  },
+                        "aliases":  [
+                                        "ocean",
+                                        "海洋"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:frozen_ocean",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "冻洋",
+                                      "en-US":  "Frozen Ocean"
+                                  },
+                        "aliases":  [
+                                        "frozen_ocean",
+                                        "冻洋"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:taiga",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "针叶林",
+                                      "en-US":  "Taiga"
+                                  },
+                        "aliases":  [
+                                        "taiga",
+                                        "针叶林"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:snowy_plains",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "积雪平原",
+                                      "en-US":  "Snowy Plains"
+                                  },
+                        "aliases":  [
+                                        "snowy_plains",
+                                        "积雪平原"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:swamp",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "沼泽",
+                                      "en-US":  "Swamp"
+                                  },
+                        "aliases":  [
+                                        "swamp",
+                                        "沼泽"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:mangrove_swamp",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "红树林沼泽",
+                                      "en-US":  "Mangrove Swamp"
+                                  },
+                        "aliases":  [
+                                        "mangrove_swamp",
+                                        "红树林沼泽"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:deep_dark",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "深暗之域",
+                                      "en-US":  "Deep Dark"
+                                  },
+                        "aliases":  [
+                                        "deep_dark",
+                                        "深暗之域"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:lush_caves",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "繁茂洞穴",
+                                      "en-US":  "Lush Caves"
+                                  },
+                        "aliases":  [
+                                        "lush_caves",
+                                        "繁茂洞穴"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:nether_wastes",
+                        "kind":  "biome",
+                        "names":  {
+                                      "zh-CN":  "下界荒地",
+                                      "en-US":  "Nether Wastes"
+                                  },
+                        "aliases":  [
+                                        "nether_wastes",
+                                        "下界荒地"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:zombie",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "僵尸",
+                                      "en-US":  "Zombie"
+                                  },
+                        "aliases":  [
+                                        "zombie",
+                                        "僵尸"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:creeper",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "苦力怕",
+                                      "en-US":  "Creeper"
+                                  },
+                        "aliases":  [
+                                        "creeper",
+                                        "苦力怕"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:skeleton",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "骷髅",
+                                      "en-US":  "Skeleton"
+                                  },
+                        "aliases":  [
+                                        "skeleton",
+                                        "骷髅"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:spider",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "蜘蛛",
+                                      "en-US":  "Spider"
+                                  },
+                        "aliases":  [
+                                        "spider",
+                                        "蜘蛛"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:enderman",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "末影人",
+                                      "en-US":  "Enderman"
+                                  },
+                        "aliases":  [
+                                        "enderman",
+                                        "末影人"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:blaze",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "烈焰人",
+                                      "en-US":  "Blaze"
+                                  },
+                        "aliases":  [
+                                        "blaze",
+                                        "烈焰人"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ghast",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "恶魂",
+                                      "en-US":  "Ghast"
+                                  },
+                        "aliases":  [
+                                        "ghast",
+                                        "恶魂"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:wither",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "凋灵",
+                                      "en-US":  "Wither"
+                                  },
+                        "aliases":  [
+                                        "wither",
+                                        "凋灵"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:ender_dragon",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "末影龙",
+                                      "en-US":  "Ender Dragon"
+                                  },
+                        "aliases":  [
+                                        "ender_dragon",
+                                        "末影龙"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:warden",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "监守者",
+                                      "en-US":  "Warden"
+                                  },
+                        "aliases":  [
+                                        "warden",
+                                        "监守者"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:villager",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "村民",
+                                      "en-US":  "Villager"
+                                  },
+                        "aliases":  [
+                                        "villager",
+                                        "村民"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:iron_golem",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "铁傀儡",
+                                      "en-US":  "Iron Golem"
+                                  },
+                        "aliases":  [
+                                        "iron_golem",
+                                        "铁傀儡"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:allay",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "悦灵",
+                                      "en-US":  "Allay"
+                                  },
+                        "aliases":  [
+                                        "allay",
+                                        "悦灵"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:pig",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "猪",
+                                      "en-US":  "Pig"
+                                  },
+                        "aliases":  [
+                                        "pig",
+                                        "猪"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:cow",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "牛",
+                                      "en-US":  "Cow"
+                                  },
+                        "aliases":  [
+                                        "cow",
+                                        "牛"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:sheep",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "绵羊",
+                                      "en-US":  "Sheep"
+                                  },
+                        "aliases":  [
+                                        "sheep",
+                                        "绵羊"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:chicken",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "鸡",
+                                      "en-US":  "Chicken"
+                                  },
+                        "aliases":  [
+                                        "chicken",
+                                        "鸡"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    },
+                    {
+                        "id":  "minecraft:wolf",
+                        "kind":  "entity",
+                        "names":  {
+                                      "zh-CN":  "狼",
+                                      "en-US":  "Wolf"
+                                  },
+                        "aliases":  [
+                                        "wolf",
+                                        "狼"
+                                    ],
+                        "introduced":  null,
+                        "removed":  null,
+                        "versions":  [
+
+                                     ],
+                        "quality":  "verified",
+                        "sourceId":  "official-registry-1.20.1"
+                    }
+                ]
 }

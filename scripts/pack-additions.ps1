@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$RepositoryRoot = "",
     [string]$OutputDirectory = "",
     [string]$Configuration = "Release",
@@ -6,7 +6,7 @@ param(
     [string[]]$Only = @()
 )
 
-# 构建并打包 P1 排名 2–5 的官方 Additions。脚本只产生可校验的包文件，不修改 catalog 或上传资产；
+# 构建并打包全部 25 个官方 Additions。脚本只产生可校验的包文件，不修改 catalog 或上传资产；
 # 发布仍需在具备 GitHub 连接的环境上传 Release Asset、更新 catalog 并由私钥签名。
 
 $ErrorActionPreference = "Stop"
@@ -635,7 +635,9 @@ $definitions = @(
             [ordered]@{ id = "ecl.additions.temp-workspace.read"; version = "1.0.0"; required = $false; purpose = "读取隔离工作区中的任务草稿与差异产物。" },
             [ordered]@{ id = "ecl.additions.temp-workspace.write"; version = "1.0.0"; required = $false; purpose = "在隔离工作区暂存待审查的变更草案。" },
             [ordered]@{ id = "ecl.instance.metadata.read"; version = "1.0.0"; required = $false; purpose = "列出受管理实例以便校验任务目标范围。" },
+            [ordered]@{ id = "ecl.instance.files.list"; version = "1.0.0"; required = $false; purpose = "列举目标实例目录以校验只读计划范围。" },
             [ordered]@{ id = "ecl.instance.files.read"; version = "1.0.0"; required = $false; purpose = "在生成写操作前读取目标文件并计算 SHA-256 基线。" },
+            [ordered]@{ id = "ecl.instance.files.write"; version = "1.0.0"; required = $false; purpose = "在用户审批变更集后通过实例事务写入目标配置文件。" },
             [ordered]@{ id = "ecl.events.publish"; version = "1.0.0"; required = $false; purpose = "发布任务调度与变更集状态变更事件。" }
         )
         Files = {
@@ -657,7 +659,7 @@ $definitions = @(
             [ordered]@{ id = "ecl.instance.metadata.read"; version = "1.0.0"; required = $false; purpose = "在诊断模式中读取受管理实例基础元数据。" },
             [ordered]@{ id = "ecl.instance.log-session.read"; version = "1.0.0"; required = $false; purpose = "在诊断模式中按需读取用户选定的游戏日志会话内容。" },
             [ordered]@{ id = "ecl.additions.data.read"; version = "1.0.0"; required = $false; purpose = "当可选诊断知识库已安装时读取其规则数据进行诊断增强。"; targets = @("ecl.diagnostic-knowledge-base") },
-            [ordered]@{ id = "ecl.network.http.request"; version = "1.0.0"; required = $false; purpose = "在用户显式开启受控联网搜索时访问声明的公开 Minecraft 资料站点。"; targets = @("https://zh.minecraft.wiki", "https://minecraft.wiki", "https://api.modrinth.com") },
+            [ordered]@{ id = "ecl.network.http.request"; version = "1.0.0"; required = $false; purpose = "在用户开启联网搜索或远程推理时访问声明的 Wiki、Modrinth 或大模型 API 端点。"; targets = @("https://zh.minecraft.wiki", "https://minecraft.wiki", "https://api.modrinth.com", "https://api.openai.com", "https://api.anthropic.com", "https://generativelanguage.googleapis.com", "https://api.deepseek.com", "https://openrouter.ai") },
             [ordered]@{ id = "ecl.auth.proxy.request"; version = "1.0.0"; required = $false; purpose = "经 Core 受保护凭据代理访问用户自备的远程模型接口；密钥不暴露给扩展。" }
         )
         Files = {

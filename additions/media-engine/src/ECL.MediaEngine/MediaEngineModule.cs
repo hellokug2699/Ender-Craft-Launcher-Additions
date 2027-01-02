@@ -83,7 +83,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
                     id = "ecl.managed-image",
                     category = "image",
                     license = "GPL-3.0-only",
-                    readContainers = new[] { "bmp", "ppm" },
+                    readContainers = new[] { "png", "bmp", "ppm" },
                     writeContainers = new[] { "png", "bmp" },
                     operations = new[] { "probe", "resize", "crop", "rotate90", "rotate180", "rotate270", "flip-h", "flip-v", "stitch-h", "stitch-v", "convert" },
                     lossless = true,
@@ -111,7 +111,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
                     status = "MetadataOnly",
                 },
             },
-            drmExclusionPolicy = "不支持也不内置任何绕过 DRM 或平台专有加密格式（如 NCM）的解密能力（ADR 0068 §8）。",
+            drmExclusionPolicy = "不支持专有加密或 DRM 封装格式（如 NCM）。",
         }, EclJson.Default);
 
     private static async Task<string> ImportToWorkspaceAsync(
@@ -175,7 +175,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         var probe = ProbeBytes(primaryBytes);
         if (probe.SupportStatus == "UnsupportedDrm")
         {
-            throw new InvalidOperationException("media.drm_unsupported: 不支持受保护或加密专有格式（ADR 0068 §8）。");
+            throw new InvalidOperationException("media.drm_unsupported: 不支持受保护或加密专有格式。");
         }
 
         var (rgba, w, h) = DecodeEditableImage(primaryBytes);
@@ -277,7 +277,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         var probe = ProbeBytes(bytes);
         if (probe.SupportStatus == "UnsupportedDrm")
         {
-            throw new InvalidOperationException("media.drm_unsupported: 检测到平台专有加密封装（如 NCM），本扩展拒绝绕过技术保护措施（ADR 0068 §8）。");
+            throw new InvalidOperationException("media.drm_unsupported: 检测到专有加密封装（如 NCM），已拒绝处理。");
         }
 
         var wav = DecodeWavPcm16(bytes);
@@ -316,7 +316,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
                 operation = "split",
                 sourceUntouched = true,
                 atomicTransaction = false,
-                multiFileNotice = "多文件拆分结果以显式输出清单交付，不伪称为跨文件系统整体原子事务（ADR 0068 §4）。",
+                multiFileNotice = "多文件拆分结果已按显式输出清单逐段保存。",
                 outputs,
             }, EclJson.Default);
         }
@@ -407,7 +407,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         var req = ParsePayload<DeliveryRequest>(payload);
         if (action == "replace" && !req.ConfirmDestructiveReplace)
         {
-            throw new InvalidOperationException("media.replace_unconfirmed: 替换源文件属于破坏性操作，必须明确确认并校验源文件指纹（ADR 0068 §4）。");
+            throw new InvalidOperationException("media.replace_unconfirmed: 替换源文件属于破坏性操作，必须明确确认并校验源文件指纹。");
         }
 
         var result = await context.ExportWorkspaceFileAsync(
@@ -440,7 +440,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         return JsonSerializer.Serialize(new
         {
             jobs = list.Entries.Select(e => new { e.Name, e.RelativePath, e.IsDirectory, e.Size, e.ModifiedAtUtc }).ToArray(),
-            note = "残留工作区任务不会在未确认时被无条件删除，可选择恢复、导出或手动放弃（ADR 0068 §3）。",
+            note = "未完成的工作区任务已保留，可选择恢复、导出或手动清理。",
         }, EclJson.Default);
     }
 
@@ -508,11 +508,11 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         }
 
         // PNG
-        if (bytes.Length >= 24 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)
+        if (MiniPngDecoder.IsPng(bytes))
         {
             var w = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16, 4));
             var h = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20, 4));
-            return new MediaProbeInfo("image", "png", "deflate-rgba", "MetadataOnly", w, h, null, null, null, null, "已读取 PNG 尺寸元数据；纯托管编码支持输出 PNG。");
+            return new MediaProbeInfo("image", "png", "deflate-rgba", "Supported", w, h, null, null, null, null, "可无损读取、编辑并输出 PNG/BMP。");
         }
 
         // P6 PPM
@@ -538,7 +538,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         {
             var brand = Encoding.ASCII.GetString(bytes, 8, 4);
             return new MediaProbeInfo("video", $"mp4 ({brand})", "isobmff", "MetadataOnly", null, null, null, null, null, null,
-                "已识别 ISO BMFF 视频容器元数据；视频转码需另行安装经许可审核的可选视频后端（ADR 0068 §5）。");
+                "已识别 ISO BMFF 视频容器元数据；当前仅支持元数据探测。");
         }
 
         // MKV / WebM (EBML)
@@ -549,7 +549,7 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
         }
 
         return new MediaProbeInfo("unknown", "unknown", "unknown", "Unsupported", null, null, null, null, null, null,
-            "未识别的容器或编码格式（Unsupported 不等于损坏或恶意，ADR 0068 §2）。");
+            "未识别的容器或编码格式。");
     }
 
     private static (byte[] Rgba, int W, int H) DecodeEditableImage(byte[] bytes)
@@ -593,7 +593,60 @@ public sealed class MediaEngineModule : IAdditionModule, IAdditionModuleCommandH
             return (rgba, w, h);
         }
 
-        throw new InvalidOperationException("media.image_backend_unsupported: 当前纯托管图片编辑后端输入支持 24/32 位 BMP（输出支持 PNG/BMP）。");
+        // PNG（纯托管零依赖解码）
+        if (MiniPngDecoder.IsPng(bytes))
+        {
+            return MiniPngDecoder.DecodeRgba(bytes);
+        }
+
+        // Binary P6 PPM
+        if (bytes.Length > 10 && bytes[0] == 'P' && bytes[1] == '6')
+        {
+            var idx = 2;
+            var w = ReadAsciiInt(bytes, ref idx);
+            var h = ReadAsciiInt(bytes, ref idx);
+            var maxVal = ReadAsciiInt(bytes, ref idx);
+            if (w <= 0 || h <= 0 || w > 4096 || h > 4096 || maxVal != 255 || idx + (w * h * 3) > bytes.Length)
+            {
+                throw new InvalidOperationException("media.ppm_invalid: P6 PPM 图像头或像素数据无效。");
+            }
+
+            var rgba = new byte[(long)w * h * 4];
+            for (var i = 0; i < w * h; i++)
+            {
+                var s = idx + (i * 3);
+                var d = i * 4;
+                rgba[d] = bytes[s];
+                rgba[d + 1] = bytes[s + 1];
+                rgba[d + 2] = bytes[s + 2];
+                rgba[d + 3] = 255;
+            }
+
+            return (rgba, w, h);
+        }
+
+        throw new InvalidOperationException("media.image_backend_unsupported: 当前图片编辑后端输入支持 PNG、24/32 位 BMP 与 P6 PPM（输出支持 PNG/BMP）。");
+    }
+
+    private static int ReadAsciiInt(byte[] bytes, ref int index)
+    {
+        while (index < bytes.Length && char.IsWhiteSpace((char)bytes[index]))
+        {
+            index++;
+        }
+
+        var value = 0;
+        while (index < bytes.Length && bytes[index] is >= (byte)'0' and <= (byte)'9')
+        {
+            value = (value * 10) + (bytes[index++] - '0');
+        }
+
+        if (index < bytes.Length && char.IsWhiteSpace((char)bytes[index]))
+        {
+            index++;
+        }
+
+        return value;
     }
 
     private static byte[] EncodeBmp32(int w, int h, byte[] rgba)

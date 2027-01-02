@@ -159,7 +159,7 @@ public sealed class ResourcePackStudioModule : IAdditionModule, IAdditionModuleC
             parseStatus,
             packFormat,
             inferredMinecraftVersion,
-            versionInferenceNote = "目标版本由 pack_format 推断，存在跨次版本差异，仅供参考（ADR 0058 §9）。",
+            versionInferenceNote = "目标版本根据 pack_format 自动识别。",
             description,
             totalEntries = entries.Count,
             namespaces,
@@ -487,7 +487,7 @@ public sealed class ResourcePackStudioModule : IAdditionModule, IAdditionModuleC
             multipartRuleCount = multipartRules.Count,
             variants = variants.Take(128).ToArray(),
             multipartRules = multipartRules.Take(128).ToArray(),
-            simulationNotice = "状态预览仅展示资源定义声明的视觉映射，不执行红石信号传播或游戏逻辑模拟（ADR 0058 §2/§4）。",
+            simulationNotice = "状态预览展示资源包定义的方块状态视觉映射。",
         }, EclJson.Default);
     }
 
@@ -575,7 +575,7 @@ public sealed class ResourcePackStudioModule : IAdditionModule, IAdditionModuleC
             hasPackMcMeta = entrySet.Contains("pack.mcmeta"),
             orphanAnimationMetadata = orphanAnimations,
             nonStandardEntriesSample = customEntries,
-            nonStandardNote = "非标准目录结构不等于损坏，所有原始条目均可在受控安全边界内继续查看（ADR 0058 §3/§10）。",
+            nonStandardNote = "检测到非标准目录结构，已保留原始条目浏览。",
         }, EclJson.Default);
     }
 
@@ -587,7 +587,7 @@ public sealed class ResourcePackStudioModule : IAdditionModule, IAdditionModuleC
             {
                 type = "text",
                 id = "rp-note",
-                text = "Resource Pack Studio 经由宿主安全归档网关按需解析材质、模型继承、动画与动态方块状态变体，不模拟 Minecraft 世界逻辑。",
+                text = "Resource Pack Studio 按需解析材质、模型继承、动画与方块状态变体。",
             },
         };
         if (!string.IsNullOrWhiteSpace(_lastPreviewImageUri))

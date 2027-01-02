@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "knowledgeVersion": "1.0.0",
-  "publishedAtUtc": "2026-12-26T00:00:00Z",
+  "knowledgeVersion": "1.1.0",
+  "publishedAtUtc": "2027-01-02T00:00:00Z",
   "sources": [
     {
       "id": "ecl-diagnostics-baseline",
       "title": "ECL 诊断规则基线（维护者依据常见 Java/Minecraft 错误消息整理）",
       "publisher": "Ender Craft Launcher Contributors",
       "url": null,
-      "retrievedAtUtc": "2026-12-26T00:00:00Z"
+      "retrievedAtUtc": "2027-01-02T00:00:00Z"
     }
   ],
   "rules": [
@@ -38,6 +38,102 @@
       ]
     },
     {
+      "id": "java.too-new-classloader",
+      "version": 1,
+      "title": "Java 版本过新导致旧版加载器不兼容",
+      "severity": "error",
+      "category": "java",
+      "pattern": "class jdk\\.internal\\.loader\\.ClassLoaders\\$AppClassLoader cannot be cast to class java\\.net\\.URLClassLoader|cannot be cast to java\\.net\\.URLClassLoader",
+      "requiredAny": [
+        "AppClassLoader|URLClassLoader"
+      ],
+      "hypotheses": [
+        "1.12.2 及更早版本的 Forge/LaunchWrapper 在 Java 9+ 下无法转换系统类加载器"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "将实例 Java 运行时切换回 Java 8（或改用兼容现代 Java 的 Cleanroom Loader）。"
+      ],
+      "explanation": "旧版 Minecraft/Forge 依赖 Java 8 的 URLClassLoader，使用 Java 9–25 会直接抛出类型转换异常。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
+      "id": "java.missing-jaxb-module",
+      "version": 1,
+      "title": "Java 11+ 移除 javax.xml.bind 模块",
+      "severity": "error",
+      "category": "java",
+      "pattern": "NoClassDefFoundError: javax/xml/bind/|ClassNotFoundException: javax\\.xml\\.bind\\.",
+      "requiredAny": [
+        "javax/xml/bind|javax\\.xml\\.bind"
+      ],
+      "hypotheses": [
+        "旧版模组或加载器调用了 Java 8 内置但 Java 11+ 已移除的 JAXB 类"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "将实例 Java 切换为 Java 8 后重试。"
+      ],
+      "explanation": "JDK 11 起移除了 java.xml.bind 模块，导致依赖它的旧模组在启动阶段崩溃。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
+      "id": "java.jpms-inaccessible-object",
+      "version": 1,
+      "title": "JPMS 模块访问受限（InaccessibleObjectException）",
+      "severity": "error",
+      "category": "java",
+      "pattern": "InaccessibleObjectException|Unable to make .* accessible: module",
+      "requiredAny": [
+        "InaccessibleObjectException|opens"
+      ],
+      "hypotheses": [
+        "旧版 LaunchWrapper 或反射代码在 Java 16+ 下缺少 --add-opens 参数或 Java 版本过新"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "1.16.5 及以下建议使用 Java 8；如需在 Java 17+ 运行，请检查是否缺少必要的 --add-opens 参数。"
+      ],
+      "explanation": "Java 16+ 默认强封装 JDK 内部包，未获开放授权的反射调用会被拦截。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
+      "id": "jvm.compact-object-headers-unsupported",
+      "version": 1,
+      "title": "当前 Java 不支持 UseCompactObjectHeaders 参数",
+      "severity": "error",
+      "category": "jvm",
+      "pattern": "Unrecognized VM option 'UseCompactObjectHeaders'|Improperly specified VM option 'UseCompactObjectHeaders'",
+      "requiredAny": [
+        "UseCompactObjectHeaders"
+      ],
+      "hypotheses": [
+        "JVM 参数中包含了仅在 Java 24+ 提供的 UseCompactObjectHeaders 选项"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "从实例 JVM 参数中移除 UseCompactObjectHeaders，或切换至 Java 24/25 运行时。"
+      ],
+      "explanation": "低版本 JVM 无法识别 UseCompactObjectHeaders 实验/正式选项，导致进程在启动前退出。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
       "id": "jvm.out-of-memory",
       "version": 1,
       "title": "JVM 内存不足",
@@ -61,6 +157,30 @@
       "requiredAny": [
         "java\\.lang\\.OutOfMemoryError|GC overhead limit exceeded|Java heap space"
       ]
+    },
+    {
+      "id": "jvm.out-of-memory-metaspace",
+      "version": 1,
+      "title": "JVM Metaspace（元空间）溢出",
+      "severity": "critical",
+      "category": "jvm",
+      "pattern": "OutOfMemoryError: Metaspace|Compressed class space",
+      "requiredAny": [
+        "Metaspace|Compressed class space"
+      ],
+      "hypotheses": [
+        "大型整合包加载的类数量过多，超过 MaxMetaspaceSize 上限"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "移除过小的 -XX:MaxMetaspaceSize 限制，或适当调高至 512M–1024M。"
+      ],
+      "explanation": "Metaspace 用于存放类元数据，大型整合包限制过低会导致类加载阶段崩溃。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
     },
     {
       "id": "mixin.apply-failed",
@@ -104,7 +224,55 @@
       "suggestedActions": [
         "按日志提示安装或更新缺失的依赖模组，并保持版本范围匹配。"
       ],
-      "explanation": "日志报告模组依赖缺失或不满足；具体缺失项需以日志中列出的模组 ID 与版本为准。",
+      "explanation": "日志报告模组依赖缺失或不满足；具体缺失项以日志中列出的模组 ID 与版本为准。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
+      "id": "mods.duplicate-mods",
+      "version": 1,
+      "title": "检测到重复安装的模组",
+      "severity": "error",
+      "category": "mods",
+      "pattern": "DuplicateModsFoundException|Duplicate mods found|Found duplicate mod",
+      "requiredAny": [
+        "duplicate|Duplicate"
+      ],
+      "hypotheses": [
+        "mods 目录中同时存在同一模组 ID 的多个 JAR 文件（通常是旧版本未删除）"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "打开实例 mods 目录，保留目标版本并删除重复的旧 JAR 文件。"
+      ],
+      "explanation": "加载器检测到两个及以上文件声明了相同的 Mod ID，无法继续加载。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
+      "id": "mods.no-class-def-found",
+      "version": 1,
+      "title": "运行时缺少目标类定义（NoClassDefFoundError）",
+      "severity": "error",
+      "category": "mods",
+      "pattern": "java\\.lang\\.NoClassDefFoundError:|java\\.lang\\.ClassNotFoundException:",
+      "requiredAny": [
+        "NoClassDefFoundError|ClassNotFoundException"
+      ],
+      "hypotheses": [
+        "缺少前置库模组、客户端/服务端专用模组放错环境，或模组与当前 MC/加载器版本不匹配"
+      ],
+      "minOccurrences": 1,
+      "confidence": "highlyLikely",
+      "suggestedActions": [
+        "检查报错类名所属的模组或依赖库，核对其版本兼容性与运行端类型。"
+      ],
+      "explanation": "类加载器无法在类路径中找到目标类，常见于依赖缺失或版本 API 变更。",
       "sourceIds": [
         "ecl-diagnostics-baseline"
       ],
@@ -128,7 +296,7 @@
       "suggestedActions": [
         "查看不兼容列表，调整模组或 Loader 版本后再启动。"
       ],
-      "explanation": "加载器报告模组组合或版本不兼容；这是高度疑似结论，需按列出的依赖关系逐项确认。",
+      "explanation": "加载器报告模组组合或版本不兼容，请按列出的依赖关系逐项调整。",
       "sourceIds": [
         "ecl-diagnostics-baseline"
       ],
@@ -152,7 +320,31 @@
       "suggestedActions": [
         "更新显卡驱动，确认没有强制使用不支持的图形后端或远程会话限制。"
       ],
-      "explanation": "日志出现图形初始化/OpenGL 相关错误；具体原因需结合驱动与实例配置进一步确认。",
+      "explanation": "日志出现图形初始化/OpenGL 相关错误，请结合驱动与实例配置排查。",
+      "sourceIds": [
+        "ecl-diagnostics-baseline"
+      ],
+      "disabled": false
+    },
+    {
+      "id": "world.ticking-entity",
+      "version": 1,
+      "title": "存档实体或方块实体刻更新异常（Ticking Entity）",
+      "severity": "error",
+      "category": "world",
+      "pattern": "Ticking entity|Ticking block entity|Exception ticking world",
+      "requiredAny": [
+        "Ticking entity|Ticking block entity|ticking world"
+      ],
+      "hypotheses": [
+        "某个已加载区块中的实体或方块实体在更新时抛出异常"
+      ],
+      "minOccurrences": 1,
+      "confidence": "directEvidence",
+      "suggestedActions": [
+        "先备份存档，再根据崩溃报告中的实体坐标使用 NBT 浏览器或区域选择器定位并处理问题区块。"
+      ],
+      "explanation": "游戏在世界刻更新阶段于特定实体或方块实体处抛出未捕获异常。",
       "sourceIds": [
         "ecl-diagnostics-baseline"
       ],
@@ -165,6 +357,9 @@
       "severity": "error",
       "category": "world",
       "pattern": "Region file [^\\r\\n]{1,80} (?:is )?corrupt|Chunk [^\\r\\n]{1,80} corrupt|Failed to (?:read|load) chunk",
+      "requiredAny": [
+        "corrupt|chunk|region"
+      ],
       "hypotheses": [
         "世界区域文件可能损坏、被外部工具修改，或读取时发生异常"
       ],
@@ -173,7 +368,7 @@
       "suggestedActions": [
         "先备份世界，再检查最近的世界编辑工具或恢复快照；不要直接覆盖原存档。"
       ],
-      "explanation": "日志报告区域/区块读取异常；应视为需要核实的相关性证据，先备份再处理。",
+      "explanation": "日志报告区域/区块读取异常，建议先备份后再进行检查或修复。",
       "sourceIds": [
         "ecl-diagnostics-baseline"
       ],

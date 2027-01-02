@@ -99,7 +99,7 @@ public sealed class Stage3AdditionsEndToEndTests : IDisposable
         Assert.True(seedRes.IsSuccess, seedRes.Error?.Message);
         using (var doc = JsonDocument.Parse(seedRes.Value!))
         {
-            Assert.Equal("ExactSupport", doc.RootElement.GetProperty("analysis").GetProperty("supportStatus").GetString());
+            Assert.Equal("Approximate", doc.RootElement.GetProperty("analysis").GetProperty("supportStatus").GetString());
             Assert.True(doc.RootElement.GetProperty("analysis").GetProperty("structures").GetArrayLength() > 0);
             var uiValidation = NativeUiValidator.Validate(doc.RootElement.GetProperty("nativeUiDocument").GetRawText());
             Assert.True(uiValidation.IsSuccess, uiValidation.Error?.Message);
@@ -355,7 +355,35 @@ public sealed class Stage3AdditionsEndToEndTests : IDisposable
     public async Task MultiplayerEnforcesPrivateSessionsInvitesBoundsAndFiveClassModDiffWithTrustDatabase()
     {
         await using var harness = CreateRuntimeHarness();
-        harness.InstallDataAdditionFromRepo("ecl.publisher-trust-database", Path.Combine(FindRepoRoot(), "additions", "publisher-trust-database", "data"));
+        var trustFixtureDir = Path.Combine(_root, "trust-fixture-mp");
+        Directory.CreateDirectory(trustFixtureDir);
+        var repoTrustDir = Path.Combine(FindRepoRoot(), "additions", "publisher-trust-database", "data");
+        foreach (var file in Directory.GetFiles(repoTrustDir, "*", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(repoTrustDir, file);
+            var dest = Path.Combine(trustFixtureDir, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(file, dest, overwrite: true);
+        }
+
+        // 在测试夹具目录中注入撤销项目样本（不污染生产数据包）。
+        var projectsPath = Path.Combine(trustFixtureDir, "projects.json");
+        var projectsNode = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(projectsPath))!.AsObject();
+        projectsNode["projects"]!.AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse("""
+            {
+              "projectId": "ecl-sample-revoked-mod",
+              "name": "Sample Revoked Mod Fixture",
+              "publisherId": "example-revoked-mirror",
+              "platform": "unknown",
+              "knownHashes": ["deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"],
+              "status": "Revoked",
+              "verificationBasis": "Test fixture.",
+              "advisoryNote": "Test revocation entry.",
+              "reviewedAtUtc": "2027-01-02T00:00:00Z"
+            }
+            """));
+        await File.WriteAllTextAsync(projectsPath, projectsNode.ToJsonString());
+        harness.InstallDataAdditionFromRepo("ecl.publisher-trust-database", trustFixtureDir);
         var id = harness.InstallFeature("ecl.multiplayer", "ECL.Multiplayer.dll",
         [
             new(AdditionCapabilityCatalog.SelfDataRead, "1.0.0", true, "r"),
@@ -570,8 +598,36 @@ public sealed class Stage3AdditionsEndToEndTests : IDisposable
         Assert.False(missing.IsSuccess);
         Assert.Equal("additions.not_installed", missing.Error!.Code);
 
-        // 安装真实仓库数据包
-        InstallDataAddition(stateStore, additionsRoot, "ecl.publisher-trust-database", Path.Combine(FindRepoRoot(), "additions", "publisher-trust-database", "data"));
+        // 安装真实仓库数据包并复制至临时夹具以附加测试撤销条目（不污染生产包）
+        var trustFixtureDir = Path.Combine(_root, "trust-fixture-reader");
+        Directory.CreateDirectory(trustFixtureDir);
+        var repoTrustDir = Path.Combine(FindRepoRoot(), "additions", "publisher-trust-database", "data");
+        foreach (var file in Directory.GetFiles(repoTrustDir, "*", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(repoTrustDir, file);
+            var dest = Path.Combine(trustFixtureDir, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(file, dest, overwrite: true);
+        }
+
+        var projectsPath = Path.Combine(trustFixtureDir, "projects.json");
+        var projectsNode = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(projectsPath))!.AsObject();
+        projectsNode["projects"]!.AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse("""
+            {
+              "projectId": "ecl-sample-revoked-mod",
+              "name": "Sample Revoked Mod Fixture",
+              "publisherId": "example-revoked-mirror",
+              "platform": "unknown",
+              "knownHashes": ["deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"],
+              "status": "Revoked",
+              "verificationBasis": "Test fixture.",
+              "advisoryNote": "Test revocation entry.",
+              "reviewedAtUtc": "2027-01-02T00:00:00Z"
+            }
+            """));
+        await File.WriteAllTextAsync(projectsPath, projectsNode.ToJsonString());
+
+        InstallDataAddition(stateStore, additionsRoot, "ecl.publisher-trust-database", trustFixtureDir);
         var loaded = await reader.LoadAsync();
         Assert.True(loaded.IsSuccess, loaded.Error?.Message);
         Assert.Equal(1, loaded.Value!.Metadata.SchemaVersion);
@@ -1360,6 +1416,83 @@ public sealed class Stage3AdditionsEndToEndTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task AuditFixes_WorldGenNetherExclusion_ShaderGuard_AiWikiParse_AndPngDecode()
+    {
+        // 1. WorldGen: 下界要塞与堡垒遗迹互斥，且 1.20.1 不预测 1.21 trial_chambers
+        await using (var wgHarness = CreateRuntimeHarness())
+        {
+            var wgId = wgHarness.InstallFeature("ecl.world-generation-analysis", "ECL.WorldGenerationAnalysis.dll",
+            [
+                new(AdditionCapabilityCatalog.SelfDataRead, "1.0.0", false, "r"),
+                new(AdditionCapabilityCatalog.SelfDataWrite, "1.0.0", false, "w"),
+            ]);
+            var netherRes = await wgHarness.ExecuteAsync(wgId, "seed.analyze", JsonSerializer.Serialize(new
+            {
+                seed = "123456789",
+                minecraftVersion = "1.21.4",
+                dimension = "the_nether",
+                radiusChunks = 4,
+            }, EclJson.Default));
+            Assert.True(netherRes.IsSuccess, netherRes.Error?.Message);
+            using var doc = JsonDocument.Parse(netherRes.Value!);
+            var structures = doc.RootElement.GetProperty("analysis").GetProperty("structures").EnumerateArray().ToArray();
+            var fortresses = structures.Where(s => s.GetProperty("structureId").GetString() == "nether_fortress")
+                .Select(s => (s.GetProperty("chunkX").GetInt32(), s.GetProperty("chunkZ").GetInt32())).ToHashSet();
+            var bastions = structures.Where(s => s.GetProperty("structureId").GetString() == "bastion_remnant")
+                .Select(s => (s.GetProperty("chunkX").GetInt32(), s.GetProperty("chunkZ").GetInt32())).ToHashSet();
+            Assert.Empty(fortresses.Intersect(bastions));
+
+            var oldRes = await wgHarness.ExecuteAsync(wgId, "seed.analyze", JsonSerializer.Serialize(new
+            {
+                seed = "123456789",
+                minecraftVersion = "1.20.1",
+                dimension = "overworld",
+                radiusChunks = 4,
+            }, EclJson.Default));
+            Assert.True(oldRes.IsSuccess, oldRes.Error?.Message);
+            Assert.DoesNotContain("trial_chambers", oldRes.Value!, StringComparison.Ordinal);
+        }
+
+        // 2. ShaderStudio: 空参数拒绝静默假样本，显式 useDemoSample 才返回演示配置
+        await using (var shHarness = CreateRuntimeHarness())
+        {
+            var shId = shHarness.InstallFeature("ecl.shader-studio", "ECL.ShaderStudio.dll",
+            [
+                new(AdditionCapabilityCatalog.ArchiveRead, "1.0.0", true, "archive"),
+            ]);
+            var failRes = await shHarness.ExecuteAsync(shId, "pack.options", "{}");
+            Assert.False(failRes.IsSuccess);
+            Assert.Equal("shader_studio.pack_required", failRes.Error?.Code);
+
+            var demoRes = await shHarness.ExecuteAsync(shId, "pack.options", JsonSerializer.Serialize(new { useDemoSample = true }, EclJson.Default));
+            Assert.True(demoRes.IsSuccess, demoRes.Error?.Message);
+            Assert.Contains("SHADOW_MAP_RESOLUTION", demoRes.Value!, StringComparison.Ordinal);
+        }
+
+        // 3. ECL AI: 解析 Wiki OpenSearch JSON 返回真实词条与链接
+        await using (var aiHarness = CreateRuntimeHarness(new AdditionRuntimeGateways { Network = new FakeAiNetworkGateway() }))
+        {
+            var aiId = aiHarness.InstallFeature("ecl.ai", "ECL.Ai.dll",
+            [
+                new(AdditionCapabilityCatalog.SelfDataRead, "1.0.0", true, "r"),
+                new(AdditionCapabilityCatalog.SelfDataWrite, "1.0.0", true, "w"),
+                new(AdditionCapabilityCatalog.NetworkHttpRequest, "1.0.0", false, "http") { Targets = ["https://zh.minecraft.wiki"] },
+            ]);
+            var wikiRes = await aiHarness.ExecuteAsync(aiId, "chat.send", JsonSerializer.Serialize(new
+            {
+                mode = "knowledge",
+                prompt = "钻石",
+                allowWebSearch = true,
+            }, EclJson.Default));
+            Assert.True(wikiRes.IsSuccess, wikiRes.Error?.Message);
+            using var wikiDoc = JsonDocument.Parse(wikiRes.Value!);
+            var reply = wikiDoc.RootElement.GetProperty("reply").GetString() ?? string.Empty;
+            Assert.Contains("蓝色宝石", reply, StringComparison.Ordinal);
+            Assert.Contains("https://zh.minecraft.wiki/w/", reply, StringComparison.Ordinal);
+        }
+    }
+
     private RuntimeHarness CreateRuntimeHarness(AdditionRuntimeGateways? gateways = null) =>
         new(Path.Combine(_root, "rt-" + Guid.NewGuid().ToString("N")[..6]), gateways);
 
@@ -1544,6 +1677,12 @@ public sealed class Stage3AdditionsEndToEndTests : IDisposable
             if (request.Method.Equals("POST", StringComparison.OrdinalIgnoreCase) && request.Url.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase))
             {
                 var body = Encoding.UTF8.GetBytes("{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"OpenAI 模拟实时回复：建议先核对 Fabric API 与模组依赖版本。\"}}],\"usage\":{\"prompt_tokens\":18,\"completion_tokens\":24,\"total_tokens\":42}}");
+                return Task.FromResult(new AdditionHttpResponse(true, 200, "application/json", body, null, null, null));
+            }
+
+            if (request.Method.Equals("GET", StringComparison.OrdinalIgnoreCase) && request.Url.Contains("zh.minecraft.wiki/api.php", StringComparison.OrdinalIgnoreCase))
+            {
+                var body = Encoding.UTF8.GetBytes("""["钻石",["钻石","钻石矿石"],["蓝色宝石","地下矿物"],["https://zh.minecraft.wiki/w/钻石","https://zh.minecraft.wiki/w/钻石矿石"]]""");
                 return Task.FromResult(new AdditionHttpResponse(true, 200, "application/json", body, null, null, null));
             }
 

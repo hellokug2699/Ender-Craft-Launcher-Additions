@@ -485,7 +485,7 @@ public sealed class AppearanceEnhanceModule : IAdditionModule, IAdditionModuleCo
                 canUploadSkin = false,
                 canResetSkin = false,
                 canManageCapes = false,
-                note = "Microsoft 账户仅开放只读 2D/3D 查看；上传、重置皮肤与披风管理需逐项实机验证通过后方可开放（ADR 0070 §4）。",
+                note = "Microsoft 账户支持只读 2D/3D 外观查看。",
             },
             "third-party" => new
             {
@@ -497,7 +497,7 @@ public sealed class AppearanceEnhanceModule : IAdditionModule, IAdditionModuleCo
                 canUploadSkin = false,
                 canResetSkin = false,
                 canManageCapes = false,
-                note = "第三方 Yggdrasil 账户仅支持只读当前外观；严禁衣柜关联、应用、上传、删除或披风入口（忽略 uploadableTextures，ADR 0070 §5）。",
+                note = "第三方 Yggdrasil 账户仅支持只读查看当前外观。",
             },
             _ => new
             {
@@ -509,7 +509,7 @@ public sealed class AppearanceEnhanceModule : IAdditionModule, IAdditionModuleCo
                 canUploadSkin = false,
                 canResetSkin = false,
                 canManageCapes = false,
-                note = "离线账户无上游外观；可在本地衣柜导入、整理并 3D 查看皮肤资源。应用到游戏属于后续实例事务批次（ADR 0070 §3）。",
+                note = "离线账户可在本地衣柜导入、整理并 3D 预览皮肤。",
             },
         };
 

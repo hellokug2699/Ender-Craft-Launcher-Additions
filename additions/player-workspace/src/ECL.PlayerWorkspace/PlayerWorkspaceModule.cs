@@ -267,7 +267,7 @@ public sealed class PlayerWorkspaceModule : IAdditionModule, IAdditionModuleComm
                 columns = headers,
                 rowCount = dataRows.Count,
                 sampleRows = dataRows.Take(5).ToArray(),
-                impactNotice = "预览阶段未写入工作空间；确认导入后将创建新表格或更新指定表格（ADR 0063 §4）。",
+                impactNotice = "预览阶段尚未写入工作空间；确认导入后将创建或更新目标表格。",
             }, EclJson.Default);
         }
 
@@ -292,7 +292,7 @@ public sealed class PlayerWorkspaceModule : IAdditionModule, IAdditionModuleComm
             tableName = table.Name,
             format = delimiter == '\t' ? "tsv" : "csv",
             importedRows = dataRows.Count,
-            lossyRoundtripNotice = "CSV/TSV 仅保留纯文本单元格与列名，不保留项目关联或列类型元数据（ADR 0063 §4）。",
+            lossyRoundtripNotice = "CSV/TSV 仅保留纯文本单元格与列名。",
         }, EclJson.Default);
     }
 
@@ -320,7 +320,7 @@ public sealed class PlayerWorkspaceModule : IAdditionModule, IAdditionModuleComm
             tableId = table.Id,
             format = delimiter == '\t' ? "tsv" : "csv",
             formulaInjectionProtected = true,
-            lossyRoundtripNotice = "已对以 =/+/-/@ 开头的单元格做防电子表格公式注入转义；CSV/TSV 导出不含项目层级与任务关联，完整迁移请使用 backup.export（ADR 0063 §4/§6）。",
+            lossyRoundtripNotice = "已对以 =/+/-/@ 开头的单元格做防公式注入转义；如需完整迁移项目与任务关联，请使用 backup.export。",
             content = sb.ToString(),
         }, EclJson.Default);
     }
@@ -441,7 +441,7 @@ public sealed class PlayerWorkspaceModule : IAdditionModule, IAdditionModuleComm
         return JsonSerializer.Serialize(new
         {
             attachment,
-            privacyNotice = "保存外部链接或实例引用不会自动访问目标站点、不会自动复制文件，也不向其他扩展授予访问权（ADR 0063 §7）。",
+            privacyNotice = "保存的外部链接与实例引用仅记录在本地工作空间。",
         }, EclJson.Default);
     }
 
@@ -498,7 +498,7 @@ public sealed class PlayerWorkspaceModule : IAdditionModule, IAdditionModuleComm
             derivedProgressRatio = ratio,
             progressExplanation = linked.Length == 0
                 ? "无关联任务，目标状态完全由玩家手动维护。"
-                : $"由 {completed}/{linked.Length} 个关联任务推导；不会静默修改目标完成状态（ADR 0063 §5）。",
+                : $"由 {completed}/{linked.Length} 个关联任务计算得出。",
         };
     }
 

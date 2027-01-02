@@ -34,8 +34,43 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
     private readonly Dictionary<string, AgentPlanState> _plans = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ChangeSetRecord> _changeSets = new(StringComparer.Ordinal);
 
-    public ValueTask InitializeAsync(AdditionHostContext context, CancellationToken cancellationToken) =>
-        ValueTask.CompletedTask;
+    public async ValueTask InitializeAsync(AdditionHostContext context, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var stateRead = await context.ReadSelfDataAsync("runtime-state.json", cancellationToken).ConfigureAwait(false);
+            if (!stateRead.Success || stateRead.Content is not { Length: > 0 })
+            {
+                return;
+            }
+
+            var persisted = JsonSerializer.Deserialize<PersistedRuntimeState>(stateRead.Content, EclJson.Default);
+            if (persisted?.Plans is { Count: > 0 })
+            {
+                foreach (var p in persisted.Plans)
+                {
+                    if (!string.IsNullOrWhiteSpace(p.PlanId))
+                    {
+                        _plans[p.PlanId] = p;
+                    }
+                }
+            }
+
+            if (persisted?.ChangeSets is { Count: > 0 })
+            {
+                foreach (var cs in persisted.ChangeSets)
+                {
+                    if (!string.IsNullOrWhiteSpace(cs.ChangeSetId))
+                    {
+                        _changeSets[cs.ChangeSetId] = cs;
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+    }
 
     public ValueTask ShutdownAsync(CancellationToken cancellationToken) =>
         ValueTask.CompletedTask;
@@ -164,6 +199,7 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
 
         _plans[planId] = plan;
         await PersistCheckpointAsync(plan, context, cancellationToken).ConfigureAwait(false);
+        await PersistRuntimeStateAsync(context, cancellationToken).ConfigureAwait(false);
 
         return JsonSerializer.Serialize(new
         {
@@ -259,14 +295,45 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
         }
         else
         {
-            // ReadOnly 或 WorkspaceDraft 工具：记录读取基线供后续写入步骤校验
-            var contentForHash = req.ObservedContent ?? $"{plan.TargetId}:{step.ResourceKey}:v1";
-            var sha = !string.IsNullOrWhiteSpace(req.CurrentResourceSha256)
-                ? req.CurrentResourceSha256.Trim().ToLowerInvariant()
-                : ComputeSha256(contentForHash);
+            // ReadOnly 或 WorkspaceDraft 工具：优先读取真实实例文件计算 SHA-256 基线
+            string sha;
+            string readSourceNote;
+            if (!string.IsNullOrWhiteSpace(req.CurrentResourceSha256))
+            {
+                sha = req.CurrentResourceSha256.Trim().ToLowerInvariant();
+                readSourceNote = "caller-hash";
+            }
+            else if (!string.IsNullOrWhiteSpace(req.ObservedContent))
+            {
+                sha = ComputeSha256(req.ObservedContent);
+                readSourceNote = "observed-content";
+            }
+            else if (string.Equals(plan.TargetKind, "instance", StringComparison.OrdinalIgnoreCase) &&
+                     !string.IsNullOrWhiteSpace(plan.TargetId) &&
+                     !string.Equals(plan.TargetId, "default-target", StringComparison.OrdinalIgnoreCase))
+            {
+                var fileRead = await context.ReadInstanceFileAsync(plan.TargetId, step.ResourceKey, cancellationToken)
+                    .ConfigureAwait(false);
+                if (fileRead.Success && fileRead.Content is { Length: >= 0 })
+                {
+                    sha = Convert.ToHexStringLower(SHA256.HashData(fileRead.Content));
+                    readSourceNote = $"instance-file ({fileRead.Content.Length} bytes)";
+                }
+                else
+                {
+                    sha = ComputeSha256($"{plan.TargetId}:{step.ResourceKey}:v1");
+                    readSourceNote = $"virtual-baseline ({fileRead.ErrorCode ?? "unreadable"})";
+                }
+            }
+            else
+            {
+                sha = ComputeSha256($"{plan.TargetId}:{step.ResourceKey}:v1");
+                readSourceNote = "virtual-baseline";
+            }
+
             plan.ReadBaselines[step.ResourceKey] = sha;
             step.Status = "Completed";
-            step.LastOutput = $"已完成只读基线采集（{step.ResourceKey}, sha256={sha[..12]}）。";
+            step.LastOutput = $"已完成只读基线采集（{step.ResourceKey}, 来源={readSourceNote}, sha256={sha[..12]}）。";
         }
 
         plan.ExecutedSteps++;
@@ -277,6 +344,7 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
 
         plan.UpdatedAtUtc = DateTimeOffset.UtcNow;
         await PersistCheckpointAsync(plan, context, cancellationToken).ConfigureAwait(false);
+        await PersistRuntimeStateAsync(context, cancellationToken).ConfigureAwait(false);
         await TryPublishEventAsync(context, "addition.ecl.ai-agent-runtime.task", new
         {
             planId = plan.PlanId,
@@ -344,6 +412,7 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
         }
 
         cs.UpdatedAtUtc = DateTimeOffset.UtcNow;
+        await PersistRuntimeStateAsync(context, cancellationToken).ConfigureAwait(false);
         return JsonSerializer.Serialize(new
         {
             changeSet = cs,
@@ -396,6 +465,7 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
 
         plan.UpdatedAtUtc = DateTimeOffset.UtcNow;
         var checkpointPath = await PersistCheckpointAsync(plan, context, cancellationToken).ConfigureAwait(false);
+        await PersistRuntimeStateAsync(context, cancellationToken).ConfigureAwait(false);
         return JsonSerializer.Serialize(new
         {
             planId = plan.PlanId,
@@ -477,6 +547,25 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
         }
 
         return waves;
+    }
+
+    private async Task PersistRuntimeStateAsync(
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var payload = new PersistedRuntimeState
+            {
+                Plans = _plans.Values.OrderByDescending(p => p.UpdatedAtUtc).Take(64).ToList(),
+                ChangeSets = _changeSets.Values.OrderByDescending(c => c.UpdatedAtUtc).Take(128).ToList(),
+            };
+            var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload, EclJson.Default));
+            await context.WriteSelfDataAsync("runtime-state.json", bytes, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+        }
     }
 
     private static async Task<string> PersistCheckpointAsync(
@@ -619,6 +708,12 @@ public sealed class AiAgentRuntimeModule : IAdditionModule, IAdditionModuleComma
         public string Status { get; set; } = string.Empty;
         public DateTimeOffset CreatedAtUtc { get; set; }
         public DateTimeOffset UpdatedAtUtc { get; set; }
+    }
+
+    private sealed class PersistedRuntimeState
+    {
+        public List<AgentPlanState>? Plans { get; set; }
+        public List<ChangeSetRecord>? ChangeSets { get; set; }
     }
 
     private sealed class CreatePlanRequest

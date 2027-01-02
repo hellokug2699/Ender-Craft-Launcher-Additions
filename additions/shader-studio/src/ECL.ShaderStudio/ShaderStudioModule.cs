@@ -263,6 +263,11 @@ public sealed partial class ShaderStudioModule : IAdditionModule, IAdditionModul
         }
         else if (sources.Count == 0 && string.IsNullOrWhiteSpace(propertiesText))
         {
+            if (!req.UseDemoSample)
+            {
+                throw new InvalidOperationException("shader_studio.pack_required: 请先选择实例中的光影包或提供 GLSL 源码。");
+            }
+
             propertiesText = "profile.LOW=SHADOW_MAP_RESOLUTION=1024 !VOLUMETRIC_CLOUDS\nprofile.HIGH=SHADOW_MAP_RESOLUTION=2048 VOLUMETRIC_CLOUDS\nsliders=SHADOW_MAP_RESOLUTION\nclouds=fancy\noldLighting=false\niris.features.optional=SEPARATE_HARDWARE_SAMPLERS";
             sources["shaders/lib/settings.glsl"] = "#define SHADOW_MAP_RESOLUTION 2048 // [512 1024 2048 4096]\n//#define VOLUMETRIC_CLOUDS\n#define BLOOM";
         }
@@ -343,7 +348,7 @@ public sealed partial class ShaderStudioModule : IAdditionModule, IAdditionModul
         var raw = (req.Mode ?? "C").Trim().ToUpperInvariant();
         if (raw is "B+C" or "RESOURCEPACKWITHSHADER")
         {
-            throw new InvalidOperationException("shader_studio.bc_unsupported: B+C（Resource Pack + Shader）缺少场景主体，ADR 0060 仅支持独立 C、A+C 与 A+B+C。");
+            throw new InvalidOperationException("shader_studio.bc_unsupported: B+C（资源包 + 光影）缺少场景主体，仅支持独立 C、A+C 与 A+B+C。");
         }
 
         var normalized = NormalizeCompositionMode(raw);
@@ -733,11 +738,13 @@ public sealed partial class ShaderStudioModule : IAdditionModule, IAdditionModul
         public string? ArchiveRelativePath { get; set; }
         public string? ShadersPropertiesText { get; set; }
         public Dictionary<string, string>? Files { get; set; }
+        public bool UseDemoSample { get; set; }
     }
 
     private sealed class AnalyzeGlslRequest
     {
         public Dictionary<string, string>? Files { get; set; }
+        public bool UseDemoSample { get; set; }
         public bool HasShadersProperties { get; set; }
     }
 

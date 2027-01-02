@@ -32,8 +32,64 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
     private string _activeProviderId = "local-ollama";
     private string? _lastInspectorSummary;
 
-    public ValueTask InitializeAsync(AdditionHostContext context, CancellationToken cancellationToken) =>
-        ValueTask.CompletedTask;
+    public async ValueTask InitializeAsync(AdditionHostContext context, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var providersRead = await context.ReadSelfDataAsync("providers.json", cancellationToken).ConfigureAwait(false);
+            if (providersRead.Success && providersRead.Content is { Length: > 0 })
+            {
+                var persisted = JsonSerializer.Deserialize<PersistedProvidersState>(providersRead.Content, EclJson.Default);
+                if (persisted?.Providers is { Count: > 0 })
+                {
+                    foreach (var p in persisted.Providers)
+                    {
+                        if (!string.IsNullOrWhiteSpace(p.ProviderId))
+                        {
+                            _providers[p.ProviderId] = p;
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(persisted?.ActiveProviderId) && _providers.ContainsKey(persisted.ActiveProviderId))
+                {
+                    _activeProviderId = persisted.ActiveProviderId;
+                }
+            }
+
+            var kbRead = await context.ReadSelfDataAsync("shared-knowledge.json", cancellationToken).ConfigureAwait(false);
+            if (kbRead.Success && kbRead.Content is { Length: > 0 })
+            {
+                var entries = JsonSerializer.Deserialize<List<SharedKnowledgeEntry>>(kbRead.Content, EclJson.Default);
+                if (entries is { Count: > 0 })
+                {
+                    _sharedKnowledge.Clear();
+                    _sharedKnowledge.AddRange(entries);
+                }
+            }
+
+            var idxRead = await context.ReadSelfDataAsync("conversations/index.json", cancellationToken).ConfigureAwait(false);
+            if (idxRead.Success && idxRead.Content is { Length: > 0 })
+            {
+                var ids = JsonSerializer.Deserialize<List<string>>(idxRead.Content, EclJson.Default) ?? [];
+                foreach (var id in ids.Where(s => !string.IsNullOrWhiteSpace(s)).Take(200))
+                {
+                    var convRead = await context.ReadSelfDataAsync($"conversations/{id}.json", cancellationToken).ConfigureAwait(false);
+                    if (convRead.Success && convRead.Content is { Length: > 0 })
+                    {
+                        var record = JsonSerializer.Deserialize<ConversationRecord>(convRead.Content, EclJson.Default);
+                        if (record is not null && !string.IsNullOrWhiteSpace(record.ConversationId))
+                        {
+                            _conversations[record.ConversationId] = record;
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+    }
 
     public ValueTask ShutdownAsync(CancellationToken cancellationToken) =>
         ValueTask.CompletedTask;
@@ -77,7 +133,7 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
                     .Select(c => new { c.ConversationId, c.Title, c.Mode, turnCount = c.Turns.Count, c.UpdatedAtUtc })
                     .ToArray(),
             }, EclJson.Default),
-            "conversation.delete" => DeleteConversation(payload),
+            "conversation.delete" => await DeleteConversationAsync(payload, context, cancellationToken).ConfigureAwait(false),
             "conversation.export" => ExportConversation(payload),
             "shared-knowledge.upsert" => await UpsertSharedKnowledgeAsync(payload, context, cancellationToken).ConfigureAwait(false),
             "shared-knowledge.list" => JsonSerializer.Serialize(new { entries = _sharedKnowledge }, EclJson.Default),
@@ -188,7 +244,7 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
             errorCode = response.Success ? null : response.ErrorCode,
             note = response.Success
                 ? $"已探测到 {discoveredModels.Count} 个可用模型。"
-                : $"当前未连通推理端点（{response.ErrorCode ?? "unreachable"}），离线基线能力仍可正常工作。",
+                : $"当前未连通推理端点（{response.ErrorCode ?? "unreachable"}），可继续使用本地诊断与知识模式。",
         }, EclJson.Default);
     }
 
@@ -211,18 +267,24 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
 
         _conversations[id] = record;
         await SaveSelfJsonAsync($"conversations/{id}.json", record, context, cancellationToken).ConfigureAwait(false);
+        await SaveConversationIndexAsync(context, cancellationToken).ConfigureAwait(false);
         return JsonSerializer.Serialize(record, EclJson.Default);
     }
 
-    private string DeleteConversation(string? payload)
+    private async Task<string> DeleteConversationAsync(
+        string? payload,
+        AdditionHostContext context,
+        CancellationToken cancellationToken)
     {
         var req = ParsePayload<ConversationIdRequest>(payload);
-        if (string.IsNullOrWhiteSpace(req.ConversationId) || !_conversations.Remove(req.ConversationId.Trim()))
+        var id = req.ConversationId?.Trim();
+        if (string.IsNullOrWhiteSpace(id) || !_conversations.Remove(id))
         {
             throw new InvalidOperationException($"ai.conversation_not_found: 找不到对话 {req.ConversationId}。");
         }
 
-        return JsonSerializer.Serialize(new { deleted = true, conversationId = req.ConversationId.Trim() }, EclJson.Default);
+        await SaveConversationIndexAsync(context, cancellationToken).ConfigureAwait(false);
+        return JsonSerializer.Serialize(new { deleted = true, conversationId = id }, EclJson.Default);
     }
 
     private string ExportConversation(string? payload)
@@ -347,6 +409,7 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
 
         conversation.UpdatedAtUtc = DateTimeOffset.UtcNow;
         await SaveSelfJsonAsync($"conversations/{convId}.json", conversation, context, cancellationToken).ConfigureAwait(false);
+        await SaveConversationIndexAsync(context, cancellationToken).ConfigureAwait(false);
         _lastInspectorSummary = $"模式 {mode} · 后端 {envelope.ProviderId} · 来源 {inferenceSource} · 字符数 {envelope.EstimatedChars}";
 
         return JsonSerializer.Serialize(new
@@ -571,7 +634,31 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
             {
                 citations.Add("https://zh.minecraft.wiki");
                 var body = Encoding.UTF8.GetString(response.Content);
-                sb.AppendLine($"受控联网检索已返回结果（长度 {body.Length} 字节）。");
+                var parsed = ParseWikiOpenSearch(body);
+                if (parsed.Count > 0)
+                {
+                    sb.AppendLine("在线 Wiki 检索结果：");
+                    foreach (var (title, snippet, link) in parsed)
+                    {
+                        if (!string.IsNullOrWhiteSpace(snippet))
+                        {
+                            sb.AppendLine($"- {title}：{snippet} ({link})");
+                        }
+                        else
+                        {
+                            sb.AppendLine($"- {title}：{link}");
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(link))
+                        {
+                            citations.Add(link);
+                        }
+                    }
+                }
+                else
+                {
+                    sb.AppendLine("在线 Wiki 未返回直接匹配词条，可尝试更换关键词。");
+                }
             }
             else
             {
@@ -647,6 +734,49 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
             "diagnostic" => "diagnostic",
             _ => "chat",
         };
+
+    private static List<(string Title, string Snippet, string Url)> ParseWikiOpenSearch(string json)
+    {
+        var results = new List<(string, string, string)>();
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() < 4)
+            {
+                return results;
+            }
+
+            var titles = doc.RootElement[1];
+            var descriptions = doc.RootElement[2];
+            var urls = doc.RootElement[3];
+            if (titles.ValueKind != JsonValueKind.Array || urls.ValueKind != JsonValueKind.Array)
+            {
+                return results;
+            }
+
+            var count = Math.Min(5, Math.Min(titles.GetArrayLength(), urls.GetArrayLength()));
+            for (var i = 0; i < count; i++)
+            {
+                var title = titles[i].GetString() ?? string.Empty;
+                var desc = descriptions.ValueKind == JsonValueKind.Array && i < descriptions.GetArrayLength()
+                    ? descriptions[i].GetString() ?? string.Empty
+                    : string.Empty;
+                var url = urls[i].GetString() ?? string.Empty;
+                if (!string.IsNullOrWhiteSpace(title))
+                {
+                    results.Add((title, desc, url));
+                }
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return results;
+    }
+
+    private Task SaveConversationIndexAsync(AdditionHostContext context, CancellationToken cancellationToken) =>
+        SaveSelfJsonAsync("conversations/index.json", _conversations.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(), context, cancellationToken);
 
     private static async Task SaveSelfJsonAsync(
         string relativePath,
@@ -725,6 +855,12 @@ public sealed partial class AiModule : IAdditionModule, IAdditionModuleCommandHa
         public DateTimeOffset CreatedAtUtc { get; set; }
         public DateTimeOffset UpdatedAtUtc { get; set; }
         public List<ConversationTurn> Turns { get; set; } = [];
+    }
+
+    private sealed class PersistedProvidersState
+    {
+        public string? ActiveProviderId { get; set; }
+        public List<ProviderProfile>? Providers { get; set; }
     }
 
     private sealed class ConfigureProviderRequest

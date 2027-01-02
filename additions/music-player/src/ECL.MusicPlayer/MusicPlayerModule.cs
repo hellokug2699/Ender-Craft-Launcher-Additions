@@ -20,8 +20,8 @@ public sealed class MusicPlayerModule : IAdditionModule, IAdditionModuleCommandH
     public const string AgentRelativePath = "agent/ecl-audio-bridge-agent.jar";
     private const string LibraryPath = "library.json";
 
-    private double[] _lastWaveformPeaks = [0.2, 0.5, 0.75, 0.4, 0.9, 0.6, 0.3, 0.2];
-    private long _lastDurationMs = 1000;
+    private double[] _lastWaveformPeaks = [];
+    private long _lastDurationMs;
     private string _lastTrackLabel = "尚未加载音频";
 
     public ValueTask InitializeAsync(AdditionHostContext context, CancellationToken cancellationToken) =>
@@ -418,12 +418,13 @@ public sealed class MusicPlayerModule : IAdditionModule, IAdditionModuleCommandH
 
     private static void TryAnalyzeWavWaveform(byte[] bytes, out double[] peaks, out long durationMs)
     {
-        peaks = [0.2, 0.5, 0.75, 0.4, 0.9, 0.6, 0.3, 0.2];
-        durationMs = 1000;
+        peaks = [];
+        durationMs = 0;
         if (bytes.Length < 44 ||
             bytes[0] != 'R' || bytes[1] != 'I' || bytes[2] != 'F' || bytes[3] != 'F' ||
             bytes[8] != 'W' || bytes[9] != 'A' || bytes[10] != 'V' || bytes[11] != 'E')
         {
+            // 非 WAV 格式无法在不引入外部解码库时还原精确 PCM 波形，清空旧波形避免串歌残留。
             return;
         }
 

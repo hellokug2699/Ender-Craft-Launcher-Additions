@@ -21,7 +21,7 @@ if ([string]::IsNullOrWhiteSpace($SigningKeyPath) -or -not (Test-Path $SigningKe
     throw "Signing key not found. Set ECL_ADDITIONS_SIGNING_KEY or pass -SigningKeyPath."
 }
 
-$catalog = Get-Content $CatalogPath -Raw | ConvertFrom-Json
+$catalog = Get-Content $CatalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $packages = Get-ChildItem -Path $PackageDirectory -Filter "*.zip" -File | Sort-Object Name
 if ($packages.Count -eq 0) {
     throw "No addition ZIP packages found in $PackageDirectory."
@@ -69,7 +69,7 @@ foreach ($pkg in $packages) {
 $catalogJson = ($catalog | ConvertTo-Json -Depth 16)
 [System.IO.File]::WriteAllText($CatalogPath, $catalogJson, [System.Text.UTF8Encoding]::new($false))
 
-$privatePem = Get-Content $SigningKeyPath -Raw
+$privatePem = Get-Content $SigningKeyPath -Raw -Encoding UTF8
 $catalogBytes = [System.IO.File]::ReadAllBytes((Resolve-Path $CatalogPath))
 $rsa = [System.Security.Cryptography.RSA]::Create()
 try {
@@ -92,7 +92,7 @@ $envelope = [ordered]@{
 [System.IO.File]::WriteAllText($SignaturePath, ($envelope | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))
 
 if (Test-Path $TrustPath) {
-    $trust = Get-Content $TrustPath -Raw | ConvertFrom-Json
+    $trust = Get-Content $TrustPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $pubKey = ($trust.keys | Where-Object { $_.keyId -ceq $KeyId } | Select-Object -First 1).publicKey
     $verifyRsa = [System.Security.Cryptography.RSA]::Create()
     try {

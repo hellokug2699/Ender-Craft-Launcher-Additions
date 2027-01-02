@@ -6,7 +6,23 @@
       "category": "official-game",
       "status": "VerifiedReference",
       "verificationBasis": "Mojang official version manifest endpoint.",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "sourceId": "mojang-piston-meta",
+      "origin": "https://piston-meta.mojang.com",
+      "category": "official-game",
+      "status": "VerifiedReference",
+      "verificationBasis": "Mojang official piston metadata endpoint.",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "sourceId": "modrinth-api",
+      "origin": "https://api.modrinth.com",
+      "category": "mod-distribution",
+      "status": "VerifiedReference",
+      "verificationBasis": "Modrinth official REST API.",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "sourceId": "modrinth-cdn",
@@ -14,7 +30,7 @@
       "category": "mod-distribution",
       "status": "VerifiedReference",
       "verificationBasis": "Modrinth official artifact CDN.",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "sourceId": "modrinth-web",
@@ -22,7 +38,7 @@
       "category": "mod-distribution",
       "status": "VerifiedReference",
       "verificationBasis": "Modrinth official project catalog.",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "sourceId": "curseforge-api",
@@ -30,7 +46,15 @@
       "category": "mod-distribution",
       "status": "CommunityReviewed",
       "verificationBasis": "CurseForge official API endpoint.",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "sourceId": "curseforge-cdn",
+      "origin": "https://edge.forgecdn.net",
+      "category": "mod-distribution",
+      "status": "CommunityReviewed",
+      "verificationBasis": "CurseForge official artifact CDN.",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "sourceId": "fabric-maven",
@@ -38,7 +62,15 @@
       "category": "loader-distribution",
       "status": "VerifiedReference",
       "verificationBasis": "FabricMC official Maven repository.",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "sourceId": "forge-maven",
+      "origin": "https://maven.minecraftforge.net",
+      "category": "loader-distribution",
+      "status": "VerifiedReference",
+      "verificationBasis": "MinecraftForge official Maven repository.",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     },
     {
       "sourceId": "neoforge-maven",
@@ -46,7 +78,23 @@
       "category": "loader-distribution",
       "status": "VerifiedReference",
       "verificationBasis": "NeoForged official Maven repository.",
-      "reviewedAtUtc": "2026-12-30T00:00:00Z"
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "sourceId": "quilt-maven",
+      "origin": "https://maven.quiltmc.org",
+      "category": "loader-distribution",
+      "status": "VerifiedReference",
+      "verificationBasis": "QuiltMC official Maven repository.",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
+    },
+    {
+      "sourceId": "cleanroom-maven",
+      "origin": "https://repo.cleanroommc.com",
+      "category": "loader-distribution",
+      "status": "CommunityReviewed",
+      "verificationBasis": "CleanroomMC official Maven repository.",
+      "reviewedAtUtc": "2027-01-02T00:00:00Z"
     }
   ]
 }
